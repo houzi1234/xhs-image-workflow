@@ -24,3 +24,16 @@ node_modules/
 .venv/
 __pycache__/
 *.pyc
+
+# 空白库只分发入口与插件，个人内容、运行状态不入库
+/学员工作台/*
+!/学员工作台/00-开始使用.md
+!/学员工作台/.obsidian/
+/学员工作台/.obsidian/*
+!/学员工作台/.obsidian/plugins/
+/学员工作台/.obsidian/plugins/*
+!/学员工作台/.obsidian/plugins/hzlr-student-board/
+/学员工作台/.obsidian/plugins/hzlr-student-board/*
+!/学员工作台/.obsidian/plugins/hzlr-student-board/main.js
+!/学员工作台/.obsidian/plugins/hzlr-student-board/styles.css
+!/学员工作台/.obsidian/plugins/hzlr-student-board/manifest.json

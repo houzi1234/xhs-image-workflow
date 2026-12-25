@@ -1,0 +1,26 @@
+.hz-board {overflow:auto;padding:clamp(14px,3vw,44px);container-type:inline-size}
+.hz-banner {padding:26px 30px;background:linear-gradient(115deg,#153e3b,#236557);color:#e3f2ea;border-radius:18px;margin-bottom:16px}
+.hz-banner h1 {font-size:30px;color:white;margin:8px 0;font-weight:700}
+.hz-banner small {color:#f5d7a0;letter-spacing:2px}
+.hz-board .hz-actions,.hz-modal .hz-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.hz-actions input[type=search] {flex:1;min-width:160px}
+.hz-board .hz-counts {display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:22px 0}
+.hz-counts button {height:54px;font-size:16px;border-radius:12px;background:var(--background-secondary);box-shadow:none;border:1px solid var(--background-modifier-border)}
+.hz-counts .hz-current {background:#215c50;color:white}
+.hz-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
+.hz-note {display:flex;align-items:stretch;overflow:hidden;border-radius:14px;border:1px solid var(--background-modifier-border);background:var(--background-primary)}
+.hz-info {padding:14px;flex:1;min-width:0;overflow-wrap:anywhere}
+.hz-info h3 {margin:8px 0;font-size:17px}
+.hz-muted,.hz-info small {font-size:13px;color:var(--text-muted)}
+.hz-cover {width:31%;display:grid;place-items:center;background:#e6efe6;color:#346256;font-size:24px}
+.hz-cover img {width:100%;height:100%;max-height:235px;object-fit:contain}
+.hz-modal {width:min(760px,92vw)}
+.hz-modal .hz-field:not([hidden]) {display:grid;gap:6px;margin:12px 0;font-size:14px;flex:1}
+.hz-field input,.hz-field textarea {width:100%;resize:vertical}
+.hz-pic {display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--background-modifier-border);padding:6px 0}
+.hz-pic img {width:84px;height:100px;object-fit:contain;cursor:grab;-webkit-user-drag:none}
+.hz-pic textarea {min-width:128px}
+.hz-modal .hz-check:not([hidden]) {display:flex;gap:8px;margin:12px 0;align-items:center}
+.hz-modal [hidden] {display:none!important}
+.hz-modal input[type=file] {max-width:100%;margin-top:10px}
+.hz-warn {color:var(--text-error)}
