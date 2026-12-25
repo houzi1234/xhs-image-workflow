@@ -1,9 +1,9 @@
 {
   "id": "hzlr-student-board",
   "name": "侯子猎人 · 图文工作台（学员版）",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "minAppVersion": "1.6.0",
-  "description": "整理图文稿件，优先显示本篇小红书发布码，无码时使用安卓 USB 传图。由本人核对并发布。",
+  "description": "新手引导与练习稿。优先扫码，无码可用安卓 USB 或导出文件夹。由本人核对、发布并登记结果。",
   "author": "侯子猎人",
   "isDesktopOnly": true
 }
