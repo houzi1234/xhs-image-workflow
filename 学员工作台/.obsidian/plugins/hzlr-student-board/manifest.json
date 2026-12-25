@@ -1,9 +1,9 @@
 {
   "id": "hzlr-student-board",
   "name": "侯子猎人 · 图文工作台（学员版）",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minAppVersion": "1.6.0",
-  "description": "在独立学员库内管理图文、配图顺序、提示词和发布进度，导出本地备稿清单。",
+  "description": "在独立学员库管理稿件与配图，按需同步到自己的飞书多维表格，手动核实后回填发布状态。",
   "author": "侯子猎人",
   "isDesktopOnly": true
 }

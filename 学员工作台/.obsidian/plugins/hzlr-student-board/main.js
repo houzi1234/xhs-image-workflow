@@ -192,11 +192,210 @@ class Editor extends Modal{
   }
   onClose(){this.data.images.forEach(x=>{if(x.url)URL.revokeObjectURL(x.url)});this.contentEl.replaceChildren()}
 }
+// V0.3 · Desktop only. Local credentials belong to the dedicated CLI profile.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFile}=require('node:child_process');
+const {createHash,randomUUID}=require('node:crypto');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const cols=['编号','分类','标题','正文','标签','配图','AI声明','发布状态','发布日期','作品链接','工作台标识','配图校验'];
+const schema=cols.map(field_name=>({field_name,type:field_name==='配图'?17:1}));
+function target(value,needTable=true){
+  let u;try{u=new URL(value.trim())}catch{throw Error('请粘贴飞书多维表格的完整链接')}
+  const base=u.pathname.match(/^\/base\/([a-zA-Z0-9]+)\/?$/)?.[1];
+  const table=needTable?u.searchParams.get('table'):'';
+  check(u.protocol==='https:'&&/^[a-z0-9-]+\.feishu\.cn$/.test(u.hostname)&&!u.port&&!u.username&&!u.password&&base,
+    '仅支持 https://企业域名.feishu.cn/base/… 直链，请勿粘贴知识库或分享短链');
+  check(!needTable||/^tbl[a-zA-Z0-9]+$/.test(table),'请打开对应数据表，复制带 table 参数的链接');
+  return {base,table,url:u.origin+'/base/'+base+(table?'?table='+table:'')};
+}
+function cliCall(method,api,body,params,cwd,file){
+  const exe=process.platform==='win32'?'lark-cli.exe':'lark-cli';
+  const dirs=[path.join(os.homedir(),'.local','bin'),'/opt/homebrew/bin','/usr/local/bin',
+    ...(process.env.PATH||'').split(path.delimiter).filter(x=>path.isAbsolute(x))];
+  const bin=dirs.map(x=>path.join(x,exe)).find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());
+  check(bin,'找不到 lark-cli 可执行文件，请查看飞书接入指南');
+  const args=['api',method,api,'--as','user','--profile','hzlr-student','--format','json'];
+  if(body)args.push('--data','-');
+  if(params)args.push('--params',JSON.stringify(params));
+  if(file)args.push('--file','file='+file);
+  return new Promise((resolve,reject)=>{
+    const child=execFile(bin,args,{cwd,windowsHide:true,timeout:120000,maxBuffer:8*1024*1024,shell:false},(err,out)=>{
+      try{
+        const x=JSON.parse(out);
+        if(err||x.ok===false||Number(x.code||0)!==0){
+          const code=String(x.code||x.error?.code||x.error?.type||'CLI').replace(/[^a-zA-Z_0-9-]/g,'').slice(0,36);
+          return reject(Error('飞书请求未通过（'+code+'），请检查学员身份、权限和目标链接，先核对远端记录再重试'));
+        }
+        resolve(x.data?.data??x.data??x);
+      }catch{reject(Error('飞书 CLI 没有返回有效结果，请检查网络、登录与版本。结果不明时先查看飞书'))}
+    });
+    child.stdin.on('error',()=>{});child.stdin.end(body?JSON.stringify(body):'');
+  });
+}
+async function session(work){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'student-sync-'));
+  try{return await work((method,url,body,params,file)=>cliCall(method,url,body,params,dir,file),dir)}
+  finally{fs.rmSync(dir,{recursive:true,force:true})}
+}
+const tables=t=>'/open-apis/bitable/v1/apps/'+t.base+'/tables';
+const tablePath=t=>tables(t)+'/'+t.table;
+async function configure(call,value,init){
+  let t=target(value,!init);
+  if(init){
+    const result=await call('POST',tables(t),{table:{name:'学员图文发布表',default_view_name:'全部稿件',fields:schema}});
+    check(/^tbl[a-zA-Z0-9]+$/.test(result.table_id),'请检查飞书内是否已建表，勿重复创建');
+    t=target(t.url+'?table='+result.table_id);
+  }
+  const data=await call('GET',tablePath(t)+'/fields',null,{page_size:100});
+  const missing=schema.filter(col=>!data.items?.some(x=>x.field_name===col.field_name&&x.type===col.type));
+  check(!missing.length,'请检查字段及类型：'+missing.map(x=>x.field_name).join('、'));
+  return t;
+}
+async function lookup(call,t,id,key){
+  check(/^[ST]?\d{3,}$/.test(id),'稿件编号无效');
+  const response=await call('GET',tablePath(t)+'/records',null,{filter:'CurrentValue.[编号]="'+id+'"',page_size:2});
+  check(Array.isArray(response.items)||response.total===0||response.has_more===false,'无法确认飞书记录列表，未写入');
+  const rows=response.items||[];
+  check(!response.has_more&&rows.length<2,'飞书有多个同号稿件，未写入');
+  const row=rows[0];
+  if(row)check(/^rec[a-zA-Z0-9]+$/.test(row.record_id)&&row.fields.编号===id&&row.fields.工作台标识===key,
+    '此编号已被其他工作台或未绑定记录占用，未覆盖');
+  return row;
+}
+async function photos(v,f,d){
+  const list=[],seen=new Set();
+  for(const [i,x] of d.images.entries()){
+    const item=v.getAbstractFileByPath(f.parent.path+'/'+x.path);
+    check(item&&item.stat.size<=20*1024*1024,'配图缺失或超过 20 MB');
+    const b=Buffer.from(await v.readBinary(item));
+    const ext=x.path.split('.').pop().toLowerCase();
+    check(ext==='png'?b.subarray(0,8).toString('hex')==='89504e470d0a1a0a':b.subarray(0,3).toString('hex')==='ffd8ff','图片格式不符');
+    const hash=sha(b);check(!seen.has(hash),'发现重复配图，请先移出重复项');seen.add(hash);
+    list.push({hash,item,name:String(i+1).padStart(2,'0')+'.'+ext});
+  }
+  return list;
+}
+const tokenList=fields=>(fields.配图||[]).map(x=>x.file_token);
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const fingerprint=pics=>sha(JSON.stringify(pics.map(x=>x.hash)));
+function publicFields(d){
+  return {编号:d.series_id,分类:d.publish_category,标题:d.title,正文:d.body,标签:d.tags.map(x=>'#'+x).join(' '),
+    AI声明:d.ai_generated?'涉及 AI':'未使用 AI'};
+}
+function matches(fields,want){
+  return Object.entries(want).every(([k,val])=>(fields[k]??'')===val);
+}
+async function syncOne(call,dir,v,f,raw,t,key,pull,progress){
+  const d=parse(raw,f.parent.name);
+  check(d.status!=='草稿','草稿不上传');verify(v,f.parent.path,d);
+  const pics=await photos(v,f,d),digest=fingerprint(pics);
+  const fields={...publicFields(d),工作台标识:key,配图校验:digest};
+  const row=await lookup(call,t,d.series_id,key),before=row?.fields;
+  const base=tablePath(t)+'/records';
+  const original=before?tokenList(before):[];
+  const sameImages=before?.配图校验===digest+sha(JSON.stringify(original))&&original.length===pics.length&&original.every(Boolean);
+  if(sameImages)fields.配图校验=before.配图校验;
+  if(pull){
+    check(row&&d.status==='待发布'&&before.发布状态==='已发布','需本地待发布、飞书已发布且同号');
+    check(matches(before,fields)&&sameImages,'云端稿件内容或图序与本地不符，请先人工核对');
+    const date=before.发布日期,url=before.作品链接||'';
+    check(/^\d{4}-\d\d-\d\d$/.test(date)&&date<=day()&&Number.isFinite(Date.parse(date))&&
+      new Date(date).toISOString().slice(0,10)===date,'飞书发布日期应为有效的 YYYY-MM-DD');
+    check(!url||/^https:\/\/[^\s]+$/.test(url),'作品链接须为 HTTPS 或留空');
+    const result=format({...d,status:'已发布',published_date:date,published_url:url});
+    await v.process(f,s=>{check(s===raw,'本地稿件已变更，请重试');return result});
+    return '已回填发布状态和日期';
+  }
+  Object.assign(fields,{发布状态:d.status,发布日期:d.status==='已发布'?d.published_date:'',
+    作品链接:d.status==='已发布'?d.published_url:''});
+  if(row){
+    if(matches(before,fields)&&sameImages)return '飞书内容一致，无需重复上传';
+    check(before.发布状态==='待发布','飞书状态已变化，未覆盖。若已发布，请使用回填');
+  }
+  const tokens=[];
+  if(!sameImages){
+    for(const [i,p] of pics.entries()){
+      progress('正在上传配图 '+(i+1)+' / '+pics.length);
+      const b=Buffer.from(await v.readBinary(p.item));check(sha(b)===p.hash,'图片已变更');
+      const local=path.join(dir,p.name);fs.writeFileSync(local,b,{flag:'wx',mode:0o600});
+      const result=await call('POST','/open-apis/drive/v1/medias/upload_all',
+        {file_name:p.name,parent_type:'bitable_image',parent_node:t.base,size:String(b.length)},null,p.name);
+      fs.unlinkSync(local);
+      check(result.file_token,'上传失败，未提交稿件');tokens.push(result.file_token);
+    }
+  }else tokens.push(...original);
+  progress('核对记录与配图顺序…');
+  const latest=await lookup(call,t,d.series_id,key);
+  check(latest?.record_id===row?.record_id&&(!row||(matches(latest.fields,Object.fromEntries(cols.filter(k=>k!=='配图').map(k=>[k,before[k]??''])))&&
+    equal(tokenList(latest.fields),original))),'飞书记录已变化，请核对后重试');
+  check(await v.read(f)===raw,'本地稿件已变更，未提交记录');
+  fields.配图校验=digest+sha(JSON.stringify(tokens));
+  const payload={fields:{...fields,配图:tokens.map(file_token=>({file_token}))}};
+  if(row)await call('PUT',base+'/'+row.record_id,payload);
+  else await call('POST',base,payload);
+  const actual=await lookup(call,t,d.series_id,key);
+  check(actual&&matches(actual.fields,fields)&&equal(tokenList(actual.fields),tokens),
+    '飞书回读未确认，请先检查表格，勿立即重复操作');
+  return (row?'已更新':'已新增')+'并核验 '+d.series_id+' · '+tokens.length+' 张图';
+}
+class CloudModal extends Modal{
+  constructor(board,f,raw,pull=false){super(board.app);Object.assign(this,{board,f,raw,pull})}
+  onOpen(){
+    const p=this.contentEl,{board:b,f,raw,pull}=this;
+    this.modalEl.classList.add('hz-modal');
+    const cfg=b.cloud;
+    element(p,'h2',!f?'飞书连接':pull?'回填发布结果':'同步到飞书');
+    element(p,'p','使用本机飞书 CLI 的 hzlr-student 身份。请先核对登录账号和表格共享范围。','hz-muted');
+    const status=element(p,'div',undefined,'hz-muted');
+    const run=async job=>{
+      check(!b.plugin.sending,'已有飞书任务，请稍等');
+      b.plugin.sending=true;status.textContent='正在连接飞书…';
+      try{
+        const summary=await session(job);
+        await b.refresh();this.close();new Notice(summary,8000);
+      }catch(e){status.textContent=e.message;throw e}finally{b.plugin.sending=false}
+    };
+    if(!f){
+      element(p,'p','首次使用请先看「00-开始使用」。粘贴你自己的飞书多维表格 /base/ 地址，不填密钥。新建会在该文档中增加一张独立数据表。');
+      const input=field(p,'多维表格链接',cfg.url);
+      const confirm=tick(p,'我确认在这个文档中新建学员图文发布表',false);
+      const connect=init=>run(async call=>{
+        if(init)check(confirm.checked,'请先确认新建数据表');
+        const t=await configure(call,input.value,init);
+        const next={url:t.url,key:cfg.key||randomUUID()};
+        await b.plugin.saveData(next);b.cloud=next;return '已核验 12 个字段并连接';
+      });
+      const a=element(p,'div',undefined,'hz-actions');
+      button(a,'检测并连接已有表',()=>connect(false),'mod-cta');
+      button(a,'新建配套数据表',()=>connect(true));
+      if(cfg.url)button(a,'断开本库连接',async()=>{
+        check(!b.plugin.sending,'任务进行中');const settings={key:cfg.key};
+        await b.plugin.saveData(settings);b.cloud=settings;this.close();await b.refresh();
+      });
+      return;
+    }
+    const d=parse(raw,f.parent.name);
+    element(p,'h3',d.series_id+' · '+d.title);
+    element(p,'p',d.status+' · '+d.images.length+' 张图片');
+    element(p,'p','目标表（仅供核对）');
+    const address=element(p,'code',cfg.url);address.style.overflowWrap='anywhere';
+    element(p,'p',pull?'只从飞书回填已发布状态、实际日期和作品链接。不会检查真实平台回执。':
+      '上传本篇编号、分类、标题、正文、话题、原始图片、AI 声明、状态、日期、作品链接及校验信息。同号待发布稿会更新，原图可能含定位信息。不上传提示词。');
+    const yes=tick(p,pull?'我已在小红书核实这篇确实发布成功':'已核对接收方，允许将本篇内容及图片同步到该表',false);
+    button(p,pull?'确认回填':'确认同步',()=>run(async(call,dir)=>{
+      check(yes.checked,'请先核实并勾选确认');check(b.cloud===cfg,'配置已变更，请重新打开');
+      const t=await configure(call,cfg.url,false);
+      return syncOne(call,dir,this.app.vault,f,raw,t,cfg.key,pull,msg=>status.textContent=msg);
+    }),'mod-cta');
+  }
+}
 class Board extends ItemView{
+  constructor(leaf,plugin){super(leaf);this.plugin=plugin;this.cloud={}}
+
   getViewType(){return VIEW}
   getDisplayText(){return '图文工作台'}
   getIcon(){return 'layout-dashboard'}
-  async onOpen(){this.kind='全部分类';this.stage='全部';this.query='';await this.refresh()}
+  async onOpen(){this.cloud=(await this.plugin.loadData())||{};this.kind='全部分类';this.stage='全部';this.query='';await this.refresh()}
   async refresh(){
     const p=this.contentEl,v=this.app.vault;
     const version=this.version=(this.version||0)+1;
@@ -210,7 +409,7 @@ class Board extends ItemView{
     rows.sort((a,b)=>b.f.stat.mtime-a.f.stat.mtime);
     p.replaceChildren();p.classList.add('hz-board');
     const banner=element(p,'div',undefined,'hz-banner');
-    element(banner,'small','侯子猎人   /   学员版  0.2');
+    element(banner,'small','侯子猎人   /   学员版  0.3');
     element(banner,'h1','图文工作台');
     element(banner,'div','本地整理 · 本人发布');
     const edit=async f=>new Editor(this.app,f,await v.read(f),()=>this.refresh()).open();
@@ -221,6 +420,7 @@ class Board extends ItemView{
         await this.refresh();await edit(f);
       },type==='普通笔记'?'mod-cta':'');
     }
+    button(createRow,this.cloud.url?'飞书设置 · 已配置':'连接飞书',()=>new CloudModal(this).open());
     button(createRow,'刷新',()=>this.refresh());
     button(createRow,'使用说明',()=>this.app.workspace.getLeaf('tab').openFile(v.getAbstractFileByPath(ENTRY)));
     const counts=element(p,'div',undefined,'hz-counts');
@@ -246,6 +446,11 @@ class Board extends ItemView{
         element(info,'h3',d.title||'未命名草稿');
         element(info,'div',d.images.length+' 张配图'+(d.status==='已发布'?' · '+d.published_date:''),'hz-muted');
         const a=element(info,'div',undefined,'hz-actions');
+        if(this.cloud.url&&this.cloud.key&&d.status!=='草稿'){
+          const start=async pull=>new CloudModal(this,f,await v.read(f),pull).open();
+          button(a,'同步飞书',()=>start(false));
+          if(d.status==='待发布')button(a,'回填状态',()=>start(true));
+        }
         button(a,'编辑',()=>edit(f));button(a,'原稿',()=>this.app.workspace.getLeaf('tab').openFile(f));
         if(d.status==='待发布')button(a,'导出备稿',()=>exportNote(v,f),'mod-cta');
       }
@@ -260,7 +465,7 @@ class Board extends ItemView{
 }
 module.exports=class StudentBoard extends Plugin{
   async onload(){
-    this.registerView(VIEW,leaf=>new Board(leaf));
+    this.registerView(VIEW,leaf=>new Board(leaf,this));
     const show=async()=>{
       const {workspace,vault}=this.app;
       if(!vault.getAbstractFileByPath(ENTRY)){new Notice('请将学员工作台文件夹作为独立仓库打开');return}
