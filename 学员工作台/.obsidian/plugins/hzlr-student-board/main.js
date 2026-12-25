@@ -12,10 +12,10 @@ function element(parent,tag,txt,cls){
   if(cls)n.className=cls;
   parent.appendChild(n);return n;
 }
-function button(p,label,run,cls){
+function button(p,label,run,cls,after){
   const b=element(p,'button',label,cls);
   b.onclick=async()=>{if(b.disabled)return;b.disabled=true;
-    try{await run()}catch(e){new Notice(e.message||String(e),7000)}finally{b.disabled=false}};
+    try{await run()}catch(e){new Notice(e.message||String(e),7000)}finally{b.disabled=false;after?.()}};
   return b;
 }
 function select(p,options,value,change){
@@ -184,7 +184,9 @@ class Editor extends Modal{
       }
       if(data.status!=='草稿')verify(v,base,data);
       await v.process(f,current=>{check(current===this.raw,'稿件被其他程序修改，未覆盖');return result});
-      this.close();await this.refresh();new Notice('已保存 '+d.series_id+' · '+data.status);
+      this.close();await this.refresh();
+      const nextAction=data.status==='待发布'&&d.status==='草稿'?'。下一步点这篇卡片上的「传到小红书」。':'';
+      new Notice('已保存 '+d.series_id+' · '+data.status+nextAction);
     };
     button(actions,'保存稿件',save,'mod-cta');
     button(actions,'取消',()=>this.close());
@@ -208,18 +210,15 @@ function target(value,needTable=true){
   check(!needTable||/^tbl[a-zA-Z0-9]+$/.test(table),'请打开对应数据表，复制带 table 参数的链接');
   return {base,table,url:u.origin+'/base/'+base+(table?'?table='+table:'')};
 }
-function cliCall(method,api,body,params,cwd,file){
+function lark(args,cwd,body,timeout){
   const exe=process.platform==='win32'?'lark-cli.exe':'lark-cli';
   const dirs=[path.join(os.homedir(),'.local','bin'),'/opt/homebrew/bin','/usr/local/bin',
     ...(process.env.PATH||'').split(path.delimiter).filter(x=>path.isAbsolute(x))];
   const bin=dirs.map(x=>path.join(x,exe)).find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());
   check(bin,'找不到 lark-cli 可执行文件，请查看飞书接入指南');
-  const args=['api',method,api,'--as','user','--profile','hzlr-student','--format','json'];
-  if(body)args.push('--data','-');
-  if(params)args.push('--params',JSON.stringify(params));
-  if(file)args.push('--file','file='+file);
+  args.push('--as','user','--profile','hzlr-student','--format','json');
   return new Promise((resolve,reject)=>{
-    const child=execFile(bin,args,{cwd,windowsHide:true,timeout:120000,maxBuffer:8*1024*1024,shell:false},(err,out)=>{
+    const child=execFile(bin,args,{cwd,windowsHide:true,timeout,maxBuffer:8*1024*1024,shell:false},(err,out)=>{
       try{
         const x=JSON.parse(out);
         if(err||x.ok===false||Number(x.code||0)!==0){
@@ -232,9 +231,16 @@ function cliCall(method,api,body,params,cwd,file){
     child.stdin.on('error',()=>{});child.stdin.end(body?JSON.stringify(body):'');
   });
 }
-async function session(work){
+async function session(work,timeout=120000){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'student-sync-'));
-  try{return await work((method,url,body,params,file)=>cliCall(method,url,body,params,dir,file),dir)}
+  const call=(method,url,body,params,file)=>{
+    const args=['api',method,url];
+    if(body)args.push('--data','-');
+    if(params)args.push('--params',JSON.stringify(params));
+    if(file)args.push('--file','file='+file);
+    return lark(args,dir,body,timeout);
+  };
+  try{return await work(call,dir)}
   finally{fs.rmSync(dir,{recursive:true,force:true})}
 }
 const tables=t=>'/open-apis/bitable/v1/apps/'+t.base+'/tables';
@@ -282,10 +288,14 @@ function publicFields(d){
   return {编号:d.series_id,分类:d.publish_category,标题:d.title,正文:d.body,标签:d.tags.map(x=>'#'+x).join(' '),
     AI声明:d.ai_generated?'涉及 AI':'未使用 AI'};
 }
+function samePhotos(fields,pics,digest){
+  const tokens=tokenList(fields);
+  return tokens.length===pics.length&&tokens.every(Boolean)&&fields.配图校验===digest+sha(JSON.stringify(tokens));
+}
 function matches(fields,want){
   return Object.entries(want).every(([k,val])=>(fields[k]??'')===val);
 }
-async function syncOne(call,dir,v,f,raw,t,key,pull,progress){
+async function syncOne(call,dir,v,f,raw,t,key,pull,progress,rememberOldCode){
   const d=parse(raw,f.parent.name);
   check(d.status!=='草稿','草稿不上传');verify(v,f.parent.path,d);
   const pics=await photos(v,f,d),digest=fingerprint(pics);
@@ -293,7 +303,7 @@ async function syncOne(call,dir,v,f,raw,t,key,pull,progress){
   const row=await lookup(call,t,d.series_id,key),before=row?.fields;
   const base=tablePath(t)+'/records';
   const original=before?tokenList(before):[];
-  const sameImages=before?.配图校验===digest+sha(JSON.stringify(original))&&original.length===pics.length&&original.every(Boolean);
+  const sameImages=before&&samePhotos(before,pics,digest);
   if(sameImages)fields.配图校验=before.配图校验;
   if(pull){
     check(row&&d.status==='待发布'&&before.发布状态==='已发布','需本地待发布、飞书已发布且同号');
@@ -331,7 +341,15 @@ async function syncOne(call,dir,v,f,raw,t,key,pull,progress){
   check(await v.read(f)===raw,'本地稿件已变更，未提交记录');
   fields.配图校验=digest+sha(JSON.stringify(tokens));
   const payload={fields:{...fields,配图:tokens.map(file_token=>({file_token}))}};
-  if(row)await call('PUT',base+'/'+row.record_id,payload);
+  if(row){
+    // A field shortcut can still return the previous attachment while the edited row is being processed.
+    const codes=qrFiles(latest.fields);
+    if(d.status==='待发布'&&codes.length){
+      await rememberOldCode(codes.map(x=>sha(x.file_token)));
+      check(await v.read(f)===raw,'本地稿件已变更，未提交记录');
+    }
+    await call('PUT',base+'/'+row.record_id,payload);
+  }
   else await call('POST',base,payload);
   const actual=await lookup(call,t,d.series_id,key);
   check(actual&&matches(actual.fields,fields)&&equal(tokenList(actual.fields),tokens),
@@ -362,14 +380,14 @@ class CloudModal extends Modal{
       const connect=init=>run(async call=>{
         if(init)check(confirm.checked,'请先确认新建数据表');
         const t=await configure(call,input.value,init);
-        const next={url:t.url,key:cfg.key||randomUUID()};
+        const next={...cfg,url:t.url,key:cfg.key||randomUUID()};
         await b.plugin.saveData(next);b.cloud=next;return '已核验 12 个字段并连接';
       });
       const a=element(p,'div',undefined,'hz-actions');
       button(a,'检测并连接已有表',()=>connect(false),'mod-cta');
       button(a,'新建配套数据表',()=>connect(true));
       if(cfg.url)button(a,'断开本库连接',async()=>{
-        check(!b.plugin.sending,'任务进行中');const settings={key:cfg.key};
+        check(!b.plugin.sending,'任务进行中');const settings={key:cfg.key,oldCodes:cfg.oldCodes};
         await b.plugin.saveData(settings);b.cloud=settings;this.close();await b.refresh();
       });
       return;
@@ -385,10 +403,340 @@ class CloudModal extends Modal{
     button(p,pull?'确认回填':'确认同步',()=>run(async(call,dir)=>{
       check(yes.checked,'请先核实并勾选确认');check(b.cloud===cfg,'配置已变更，请重新打开');
       const t=await configure(call,cfg.url,false);
-      return syncOne(call,dir,this.app.vault,f,raw,t,cfg.key,pull,msg=>status.textContent=msg);
+      return syncOne(call,dir,this.app.vault,f,raw,t,cfg.key,pull,msg=>status.textContent=msg,async hashes=>{
+        const next={...cfg,oldCodes:{...cfg.oldCodes,[codeKey(t,d)]:hashes}};
+        await b.plugin.saveData(next);b.cloud=next;
+      });
     }),'mod-cta');
   }
 }
+// Only inspect this draft's own publishing fields. Never display other images or login codes.
+const qrColumns=['小红书发布二维码','猎人笔记助手','小红书正式发布码','小红书发布码','小红书二维码'];
+const codeKey=(t,d)=>sha(t.base+'/'+t.table+'/'+d.series_id);
+function qrFiles(fields){
+  return qrColumns.flatMap(k=>Array.isArray(fields[k])?fields[k]:[])
+    .filter(x=>typeof x?.file_token==='string'&&/^[a-zA-Z0-9_-]+$/.test(x.file_token));
+}
+function qrDeadline(fields){
+  const value=fields.二维码到期时间||fields.二维码有效期至;
+  if(!value)return null;
+  const time=/^\d{10,13}$/.test(String(value))?Number(value)*(String(value).length===10?1000:1):Date.parse(value);
+  return Number.isFinite(time)?time:0;
+}
+async function readCode(call,dir,t,cfg,v,f,d){
+  const find=()=>lookup(call,t,d.series_id,cfg.key);
+  const row=await find();
+  if(!row)return {reason:'这篇还没同步到飞书。'};
+  const fields=row.fields;
+  if(fields.发布状态!=='待发布')return {stop:'飞书里这篇已发布或状态有变化。请先核实原帖，避免重复发布。'};
+  const files=qrFiles(fields);
+  if(!files.length)return {reason:'这篇暂时没有发布码。'};
+  if(files.length!==1)return {reason:'这篇有多个发布码，无法确定用哪一个。'};
+  const token=files[0].file_token;
+  if(cfg.oldCodes?.[codeKey(t,d)]?.includes(sha(token)))return {reason:'飞书还显示改稿前的旧码。'};
+  const expires=qrDeadline(fields);
+  if(expires!==null&&expires<=Date.now())return {reason:'发布码已到期或有效期不明确。'};
+  const pics=await photos(v,f,d),digest=fingerprint(pics);
+  if(!matches(fields,publicFields(d))||!samePhotos(fields,pics,digest))return {reason:'飞书里的文案或图片顺序和本地不同，已跳过旧码。'};
+  const result=await lark(['base','+record-download-attachment','--base-token',t.base,'--table-id',t.table,
+    '--record-id',row.record_id,'--file-token',token,'--output','./code.png'],dir,null,6000);
+  const info=result.downloaded?.[0],file=path.join(dir,'code.png');
+  check(result.downloaded?.length===1&&info.record_id===row.record_id&&info.file_token===token&&
+    info.content_type==='image/png'&&info.size_bytes<=2*1024*1024&&fs.statSync(file).size===info.size_bytes,'发布码附件未核实');
+  const bytes=fs.readFileSync(file),side=bytes.readUInt32BE(16);
+  check(bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&side>=64&&side<=2048&&side===bytes.readUInt32BE(20),'发布码图片不完整');
+  const latest=await find(),after=latest?.fields;
+  if(latest?.record_id!==row.record_id||after.发布状态!=='待发布')return {stop:'飞书中的稿件或发布状态已变，请核实后重试。'};
+  if(!matches(after,publicFields(d))||!samePhotos(after,pics,digest)||qrDeadline(after)!==expires||
+      !equal(qrFiles(after).map(x=>x.file_token),[token]))return {reason:'飞书正在更新本篇，请稍后重新检查。'};
+  return {src:'data:image/png;base64,'+bytes.toString('base64'),expires};
+}
+
+// USB is independent of Feishu. Never start an app, tap coordinates or send input.
+function androidBinary(name){
+  const file=name+(process.platform==='win32'?'.exe':'');
+  const dirs=[path.join(os.homedir(),'.local','bin'),'/opt/homebrew/bin','/usr/local/bin',
+    path.join(os.homedir(),'Library','Android','sdk','platform-tools'),
+    ...[process.env.ANDROID_HOME,process.env.ANDROID_SDK_ROOT].filter(Boolean).map(p=>path.join(p,'platform-tools')),
+    ...(process.env.PATH||'').split(path.delimiter)];
+  for(const dir of dirs){
+    if(!path.isAbsolute(dir))continue;
+    const bin=path.join(dir,file);
+    try{if(fs.statSync(bin).isFile())return bin}catch{}
+  }
+  throw Error(name==='adb'?'电脑还找不到 ADB。点「查看安装和接线说明」，装好 Android 平台工具后重启 Obsidian。':
+    '电脑还找不到投屏工具 scrcpy。可以先在手机上选图，不用安装投屏工具。');
+}
+function adb(bin,args,timeout=15000){
+  return new Promise((resolve,reject)=>{
+    execFile(bin,args,{timeout,windowsHide:true,shell:false,cwd:os.tmpdir(),maxBuffer:1024*1024},
+      (err,out,stderr)=>{
+        if(!err)return resolve(out.trim());
+        const msg=stderr||'';
+        reject(Error(/unauthorized/i.test(msg)?'手机未授权，请解锁并核对 USB 调试提示':
+          /more than one/i.test(msg)?'请只连接一台 USB 手机':
+          /no space left/i.test(msg)?'手机剩余空间不足':
+          /permission denied/i.test(msg)?'手机拒绝写入，请检查 USB 文件传输与调试权限':
+          'ADB 操作未完成，请检查数据线、手机授权和可用空间，重新检测后再试'));
+      });
+  });
+}
+async function usbDevice(){
+  const bin=androidBinary('adb');
+  const serial=await adb(bin,['-d','get-serialno']);
+  check(/^[A-Za-z0-9_.-]+$/.test(serial)&&serial!=='unknown','请只连接一台已授权的 USB 手机');
+  const rows=(await adb(bin,['devices','-l'])).split(/\r?\n/).map(s=>s.trim().split(/\s+/));
+  const hits=rows.filter(a=>a[0]===serial&&a[1]==='device');
+  const transport=hits[0]?.find(x=>/^transport_id:\d+$/.test(x))?.split(':')[1];
+  check(hits.length===1&&transport,'请更新 Android 平台工具并重新检测手机');
+  const run=(...args)=>adb(bin,['-t',transport,...args],args[0]==='push'?120000:20000);
+  const shell=(...args)=>run('shell',...args);
+  const model=await shell('getprop','ro.product.model');
+  return {bin,serial,model,transport,run,shell};
+}
+function samePhone(a,b){
+  check(a&&a.serial===b.serial&&a.transport===b.transport,'USB 连接发生变化，请重新检测并确认设备');
+}
+async function transferAlbum(phone,v,f,raw,progress){
+  const d=parse(raw,f.parent.name);
+  check(d.status==='待发布'&&/^[ST]?\d{3,}$/.test(d.series_id),'只可传送待发布稿');
+  verify(v,f.parent.path,d);
+  check(await v.read(f)===raw,'稿件已变，请重新打开');
+  const pics=await photos(v,f,d);
+  const album='HZLR-'+d.series_id+'-'+sha(JSON.stringify(pics.map(p=>[p.name,p.hash]))).slice(0,10);
+  const root='/sdcard/Pictures',final=root+'/'+album;
+  const stage=root+'/.'+album+'-'+randomUUID();
+  const {shell,run}=phone;
+  const names=pics.map(p=>p.name).sort();
+  async function verifyAlbum(folder){
+    const actual=(await shell('ls','-1A',folder)).split(/\r?\n/).sort();
+    check(equal(actual,names),'相册内文件数或名称不符，未覆盖。请核对 '+album);
+    const sums=(await shell('sha256sum',folder+'/*')).split(/\r?\n/);
+    const byName=new Map(sums.map(line=>[line.split('/').pop(),line.slice(0,64)]));
+    check(pics.every(p=>p.hash===byName.get(p.name)),'手机图片与原件不符，请检查相册。不会覆盖现有文件');
+  }
+  await shell('mkdir','-p',root);
+  const exists=(await shell('if [ -e '+final+' ]; then echo yes; else echo no; fi'));
+  check(['yes','no'].includes(exists),'无法检查目标相册');
+  if(exists==='no'){
+    const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hzlr-usb-'));
+    let created=false;
+    try{
+      await shell('mkdir',stage);created=true;
+      const now=Number(await shell('date','+%s'));
+      check(Number.isSafeInteger(now)&&now>0,'读取手机时间失败');
+      for(let i=pics.length-1;i>=0;i--){
+        const pic=pics[i],dest=stage+'/'+pic.name;
+        progress('传图 '+(pics.length-i)+' / '+pics.length+' · '+pic.name);
+        const bytes=Buffer.from(await v.readBinary(pic.item));
+        check(sha(bytes)===pic.hash,'原图已变，请重新打开');
+        const local=path.join(tmp,pic.name);
+        fs.writeFileSync(local,bytes,{flag:'wx',mode:0o600});
+        await run('push',local,dest);
+        fs.unlinkSync(local);
+        const stamp=new Date((now-i*3)*1000).toISOString().replace(/[-:T]/g,'').slice(0,14);
+        await shell('TZ=UTC','touch','-t',stamp.slice(0,12)+'.'+stamp.slice(12),dest);
+      }
+      progress('核对手机端文件内容…');
+      await verifyAlbum(stage);
+      check(await v.read(f)===raw,'稿件已变，请重新打开');
+      await shell('mv','-nT',stage,final);
+      check((await shell('if [ -e '+stage+' ]; then echo conflict; else echo ok; fi'))==='ok','相册已被占用，请重新检测');
+      created=false;
+    }finally{
+      fs.rmSync(tmp,{recursive:true,force:true});
+      // Only remove this run’s incomplete, uniquely named staging files.
+      if(created){
+        try{await shell('rm','-f',...names.map(n=>stage+'/'+n));await shell('rmdir',stage)}
+        catch{new Notice('传输中断，手机 Pictures 下可能留有本次隐藏临时目录')}
+      }
+    }
+  }
+  await verifyAlbum(final);
+  progress('已核对文件，正在通知手机相册…');
+  for(const pic of [...pics].reverse()){
+    await shell('am','broadcast','--user','current','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file://'+final+'/'+pic.name);
+  }
+  return {album,count:pics.length,reused:exists==='yes'};
+}
+function mirror(plugin,phone,status){
+  check(!plugin.mirrorProcess,'投屏窗口已经打开，请切换到该窗口');
+  const bin=androidBinary('scrcpy');
+  const args=['--serial='+phone.serial,'--no-audio','--no-power-on','--no-clipboard-autosync',
+    '--shortcut-mod=lalt,lsuper','--window-title=图文工作台 · USB 手机'];
+  const child=require('node:child_process').spawn(bin,args,{env:{...process.env,ADB:phone.bin},
+    cwd:os.tmpdir(),shell:false,windowsHide:true,stdio:'ignore'});
+  plugin.mirrorProcess=child;
+  child.once('spawn',()=>status('已启动投屏进程，请在新窗口手动打开小红书。关闭投屏窗口即可断开控制。'));
+  const finish=msg=>{
+    if(plugin.mirrorProcess!==child)return;
+    plugin.mirrorProcess=null;status(msg);new Notice(msg);
+  };
+  child.once('error',()=>finish('无法启动 scrcpy，请检查安装'));
+  child.once('close',code=>finish(code===0?'投屏已结束':'投屏中断，请核对 scrcpy 版本、数据线和手机授权'));
+}
+class TransferModal extends Modal{
+  constructor(board,f,raw){super(board.app);Object.assign(this,{board,f,raw,turn:0})}
+  onOpen(){
+    this.modalEl.classList.add('hz-modal');
+    const {board,f,raw,contentEl:p}=this,v=this.app.vault,d=parse(raw,f.parent.name);
+    check(d.status==='待发布','请重新打开待发布稿');verify(v,f.parent.path,d);
+    this.d=d;
+    const heading=element(p,'div',undefined,'hz-usb-head');
+    element(heading,'small',d.series_id+'  /  '+d.images.length+' 张  /  '+(d.ai_generated?'发布时声明 AI':'核实 AI 使用情况'));
+    element(heading,'h2',d.title);
+    const strip=element(p,'div',undefined,'hz-usb-strip');
+    d.images.forEach((x,i)=>{
+      const box=element(strip,'div');picture(box,v,f.parent.path+'/'+x.path);
+      element(box,'small',i===0?'01 · 封面':String(i+1).padStart(2,'0'));
+    });
+    this.panel=element(p,'section',undefined,'hz-transfer');
+    this.panel.setAttribute('aria-live','polite');
+    this.choose();
+  }
+  onClose(){this.turn++;clearTimeout(this.timer);this.contentEl.replaceChildren()}
+  async choose(){
+    const {board,f,raw,d,panel:p}=this,v=this.app.vault,turn=++this.turn;
+    clearTimeout(this.timer);p.replaceChildren();
+    const cfg=board.cloud;
+    if(!cfg.url||!cfg.key)return this.usb('本篇可直接接线，无需配置飞书。');
+    if(board.plugin.sending)return this.stop('正在同步，请完成后重新检查。');
+    element(p,'p','正在检查 '+d.series_id+' 的小红书发布码…','hz-muted');
+    let result;
+    try{
+      const t=target(cfg.url);
+      result=await session((call,dir)=>readCode(call,dir,t,cfg,v,f,d),5000);
+    }catch{
+      result={reason:'暂时读不到发布码，请先核实这篇还没发过。'};
+    }
+    if(this.turn!==turn)return;
+    if(result.src){
+      try{
+        const img=p.ownerDocument.createElement('img');
+        img.alt='用小红书扫一扫打开 '+d.series_id+' 的草稿';img.src=result.src;
+        await img.decode();
+        // Use the local detector where available. Never submit codes to a web decoder.
+        const detector=p.ownerDocument.defaultView.BarcodeDetector;
+        if(detector&&(await detector.getSupportedFormats()).includes('qr_code')){
+          const codes=await new detector({formats:['qr_code']}).detect(img);
+          check(codes.length===1&&/^(xhsdiscover:\/\/miniapp\/|https:\/\/(?:[a-z0-9-]+\.)*(?:xiaohongshu\.com|xhslink\.com)\/)/i.test(codes[0].rawValue),'非小红书发布码');
+        }
+        result.img=img;
+      }catch{result={reason:'无法识别本篇的小红书发布码。'}}
+    }
+    const unchanged=await v.read(f).then(s=>s===raw,()=>false);
+    if(this.turn!==turn)return;
+    p.replaceChildren();
+    if(!unchanged||board.cloud!==cfg||board.plugin.sending)return this.stop('稿件或飞书设置有变化，请关闭后重新打开。');
+    if(result.stop)return this.stop(result.stop);
+    if(!result.img)return this.usb(result.reason);
+    this.scan(result.img,result.expires);
+  }
+  stop(message){
+    element(this.panel,'p',message,'hz-warn');
+    button(this.panel,'重新检查',()=>this.choose());
+  }
+  scan(img,expires){
+    const p=this.panel;
+    const expire=()=>this.usb('发布码已到期。');
+    if(expires!==null){
+      const left=expires-Date.now();
+      if(left<=0)return expire();
+      if(left<2147483647)this.timer=setTimeout(expire,left);
+    }
+    const grid=element(p,'div',undefined,'hz-scan');
+    grid.appendChild(img);
+    const steps=element(grid,'div');
+    element(steps,'h3','用小红书扫一扫');
+    element(steps,'p','打开手机上的小红书，扫这里的二维码。');
+    element(steps,'p','核对标题和封面，点「复制文案」→「带图打开编辑页」。粘贴文案，把首行移到标题栏。');
+    element(steps,'small',(expires?'有效期至 '+new Date(expires).toLocaleString()+'。':'')+'二维码仅供本人使用。扫码不会直接发布。','hz-muted');
+    const actions=element(steps,'div',undefined,'hz-actions');
+    button(actions,'重新查码',()=>this.choose());
+    button(actions,'扫不了，改用 USB',()=>this.usb('已切换到数据线传图。'));
+    this.review(p);
+  }
+  review(p){
+    element(p,'p','发布前核对账号、封面、图序、话题和 AI 声明。由你在小红书确认发布，成功后再登记「已发布」。','hz-muted');
+  }
+  usb(reason){
+    clearTimeout(this.timer);this.turn++;
+    const {board,f,raw,panel:p,d}=this,v=this.app.vault;
+    p.replaceChildren();
+    const hint=element(p,'div',undefined,'hz-transfer-route');
+    element(hint,'strong','用 USB 传到安卓手机');
+    element(hint,'span',reason,'hz-muted');
+    if(board.cloud.url&&board.cloud.key)button(hint,'重新查码',()=>{check(!board.plugin.usbBusy,'请等传图完成');return this.choose()});
+    element(p,'h3','1　连接并确认手机');
+    const device=element(p,'div','用数据线连接一台安卓手机，解锁后点「检测 USB」。','hz-muted');
+    const help=element(p,'details',undefined,'hz-usb-help');
+    element(help,'summary','第一次连接或检测不到手机');
+    element(help,'p','电脑装好 Android 平台工具（ADB）后重启 Obsidian。用能传数据的线连接手机，在手机「开发者选项」打开 USB 调试。只在自己信任的电脑上允许调试。');
+    element(help,'p','只传图无需投屏。iPhone 可用本篇发布码，或点「导出备稿」后自行传图。');
+    button(help,'查看安装和接线说明',async()=>{
+      await this.app.workspace.openLinkText(ENTRY+'#第一次连接','',true);
+      this.close();
+    });
+    const actions=element(p,'div',undefined,'hz-actions');
+    let pinned;
+    const consent=tick(p,'已核对手机，同意传送本篇原图或在电脑上显示并控制手机屏幕',false);
+    consent.disabled=true;
+    const status=element(p,'div','图片会复制到手机相册，原图可能带有定位信息。','hz-usb-status');
+    const output=element(p,'div',undefined,'hz-usb-result');
+    const show=msg=>status.textContent=msg;
+    const busy=async job=>{
+      check(!board.plugin.usbBusy,'有 USB 操作正在进行');
+      board.plugin.usbBusy=true;update();
+      try{await job()}catch(e){
+        pinned=null;consent.checked=false;device.textContent='请检查连接，再点「检测 USB」。';
+        show(e.message);help.open=true;
+      }finally{board.plugin.usbBusy=false}
+    };
+    const connected=async()=>{
+      check(pinned&&consent.checked,'请先检测并确认设备');
+      const phone=await usbDevice();samePhone(pinned,phone);
+      check(await v.read(f)===raw,'稿件有变化，请重新打开');
+      return phone;
+    };
+    const detect=button(actions,'检测 USB',()=>busy(async()=>{
+      pinned=null;consent.checked=false;device.textContent='检测中…';output.textContent='';
+      try{pinned=await usbDevice()}finally{device.textContent=pinned?'已识别 · '+pinned.model+' · 尾号 '+pinned.serial.slice(-4):'未连接'}
+      help.open=false;show('核对上方机型和尾号，勾选后点「传到手机相册」。');
+    }),'mod-cta',update);
+    const send=button(actions,'传到手机相册',()=>busy(async()=>{
+      const phone=await connected();output.textContent='';
+      const r=await transferAlbum(phone,v,f,raw,show);
+      output.textContent=(r.reused?'复用已核对的相册':'已传图并核对')+' · '+r.album+' · '+r.count+' 张';
+      show('图片已到手机，还没发布。请在小红书选择下方相册。');
+      nextStep.open=true;
+    }),'mod-cta',update);
+    const cast=button(actions,'打开电脑投屏',()=>busy(async()=>mirror(board.plugin,await connected(),show)),'',update);
+    function update(){
+      const busy=!!board.plugin.usbBusy;
+      detect.disabled=busy;consent.disabled=busy||!pinned;
+      send.disabled=cast.disabled=consent.disabled||!consent.checked;
+      detect.classList.toggle('mod-cta',!pinned);send.classList.toggle('mod-cta',!!pinned);
+    }
+    consent.onchange=update;update();
+    const nextStep=element(p,'details',undefined,'hz-usb-next');
+    element(nextStep,'summary','2　在小红书选图、填文案');
+    element(nextStep,'div','手机点「＋」，从刚传好的相册按上方顺序选图，第一张做封面。也可以打开电脑投屏操作。','hz-muted');
+    const text=d.body+(d.tags.length?'\n\n'+d.tags.map(x=>'#'+x).join(' '):'');
+    element(nextStep,'pre',text,'hz-usb-copy');
+    const copy=element(nextStep,'div',undefined,'hz-actions');
+    const paste=process.platform==='darwin'?'左 Command + V':'左 Alt + V';
+    for(const [label,value] of [['标题',d.title],['正文与话题',text]]){
+      button(copy,'复制'+label,async()=>{
+        check(await v.read(f)===raw,'稿件有变化，请重新打开');
+        await navigator.clipboard.writeText(value);
+        new Notice(label+'已复制。点击投屏中的对应输入框，按 '+paste);
+      });
+    }
+    element(nextStep,'p','使用投屏时，逐项复制到电脑剪贴板，再点投屏里的对应输入框按 '+paste+'。','hz-muted');
+    this.review(nextStep);
+  }
+}
+
 class Board extends ItemView{
   constructor(leaf,plugin){super(leaf);this.plugin=plugin;this.cloud={}}
 
@@ -409,7 +757,7 @@ class Board extends ItemView{
     rows.sort((a,b)=>b.f.stat.mtime-a.f.stat.mtime);
     p.replaceChildren();p.classList.add('hz-board');
     const banner=element(p,'div',undefined,'hz-banner');
-    element(banner,'small','侯子猎人   /   学员版  0.3');
+    element(banner,'small','侯子猎人   /   学员版  '+this.plugin.manifest.version);
     element(banner,'h1','图文工作台');
     element(banner,'div','本地整理 · 本人发布');
     const edit=async f=>new Editor(this.app,f,await v.read(f),()=>this.refresh()).open();
@@ -452,7 +800,10 @@ class Board extends ItemView{
           if(d.status==='待发布')button(a,'回填状态',()=>start(true));
         }
         button(a,'编辑',()=>edit(f));button(a,'原稿',()=>this.app.workspace.getLeaf('tab').openFile(f));
-        if(d.status==='待发布')button(a,'导出备稿',()=>exportNote(v,f),'mod-cta');
+        if(d.status==='待发布'){
+          button(a,'导出备稿',()=>exportNote(v,f));
+          button(a,'传到小红书',async()=>new TransferModal(this,f,await v.read(f)).open(),'mod-cta');
+        }
       }
       if(!cards.children.length)element(cards,'p',rows.length?'没有符合条件的稿件。':'从上方选择分类，新建第一篇稿件。','hz-muted');
     };
@@ -464,6 +815,7 @@ class Board extends ItemView{
   }
 }
 module.exports=class StudentBoard extends Plugin{
+  onunload(){this.mirrorProcess?.kill()}
   async onload(){
     this.registerView(VIEW,leaf=>new Board(leaf,this));
     const show=async()=>{

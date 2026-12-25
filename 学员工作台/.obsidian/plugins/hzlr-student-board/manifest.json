@@ -1,9 +1,9 @@
 {
   "id": "hzlr-student-board",
   "name": "侯子猎人 · 图文工作台（学员版）",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "minAppVersion": "1.6.0",
-  "description": "在独立学员库管理稿件与配图，按需同步到自己的飞书多维表格，手动核实后回填发布状态。",
+  "description": "整理图文稿件，优先显示本篇小红书发布码，无码时使用安卓 USB 传图。由本人核对并发布。",
   "author": "侯子猎人",
   "isDesktopOnly": true
 }

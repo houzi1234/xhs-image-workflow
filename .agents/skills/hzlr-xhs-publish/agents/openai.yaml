@@ -1,4 +1,4 @@
 interface:
   display_name: "hzlr-xhs-publish（小红书图文发布准备）"
-  short_description: "按顺序整理封面和配图，生成可复制稿件与本人手动发布核对清单"
-  default_prompt: "用 $hzlr-xhs-publish 帮我核对这一篇图文，按指定顺序整理配图和发布稿，最后由我手动发布。"
+  short_description: "按顺序整理图文，优先扫码，无码时用安卓 USB 传图，由本人发布"
+  default_prompt: "用本项目学员版 $hzlr-xhs-publish 帮我把这篇图文传到小红书，有码就扫码，没码就走 USB，只提醒当前一步，最后由我确认发布。"

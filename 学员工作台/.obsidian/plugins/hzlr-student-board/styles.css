@@ -24,3 +24,32 @@
 .hz-modal [hidden] {display:none!important}
 .hz-modal input[type=file] {max-width:100%;margin-top:10px}
 .hz-warn {color:var(--text-error)}
+.hz-usb-head {padding:15px 20px;border-radius:12px;background:#19534b;color:#f7fffc}
+.hz-usb-head small {color:#f1d197}
+.hz-usb-head h2 {color:inherit;font-size:21px;margin:4px 0;overflow-wrap:anywhere}
+.hz-usb-strip {display:flex;gap:10px;overflow-x:auto;margin:14px 0}
+.hz-usb-strip>div {flex:0 0 90px;text-align:center}
+.hz-usb-strip img {display:block;width:90px;height:110px;object-fit:contain;border-radius:7px;background:var(--background-secondary)}
+.hz-usb-strip small {color:var(--text-muted);font-variant-numeric:tabular-nums}
+.hz-usb-strip>div:first-child img {border:2px solid #43917d}
+.hz-usb-copy,.hz-usb-status {padding:12px 16px;border-radius:10px;background:var(--background-secondary);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.hz-modal pre.hz-usb-copy {white-space:pre-wrap;max-height:140px;overflow:auto}
+.hz-usb-result:not(:empty) {margin:8px 0;font-weight:650;user-select:text}
+.hz-transfer {container-type:inline-size}
+.hz-scan {display:grid;grid-template-columns:minmax(200px,40%) 1fr;align-items:center;gap:22px;padding:16px;border:1px solid var(--background-modifier-border);border-radius:14px}
+.hz-scan img {width:100%;max-width:280px;aspect-ratio:1;justify-self:center;padding:8px;border-radius:8px;background:white;image-rendering:pixelated}
+.hz-transfer h3 {font-size:18px;margin:14px 0 8px}
+.hz-scan h3 {margin-top:0}
+.hz-scan p,.hz-usb-help p {margin:8px 0;line-height:1.6}
+.hz-scan .hz-actions {margin-bottom:0}
+.hz-transfer-route {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 14px;border-radius:10px;background:var(--background-secondary)}
+.hz-transfer-route button {margin-left:auto}
+.hz-usb-help {margin:10px 0;font-size:14px}
+.hz-usb-help summary {color:var(--text-accent);cursor:pointer}
+.hz-usb-next summary {font-size:18px;font-weight:600;cursor:pointer;margin:16px 0 10px}
+.hz-transfer .hz-usb-status {font-size:14px}
+.hz-transfer .hz-usb-result {overflow-wrap:anywhere}
+@container (max-width:510px) {
+  .hz-scan {grid-template-columns:1fr;gap:12px}
+  .hz-scan img {max-width:220px}
+}
