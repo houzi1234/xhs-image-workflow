@@ -1,0 +1,13 @@
+{
+  "name": "hzlr-image-to-psd",
+  "private": true,
+  "version": "0.1.0",
+  "description": "使用 PNG 图层或二值蒙版生成分层 PSD 与 PPTX",
+  "engines": {"node": ">=22.12.0"},
+  "dependencies": {
+    "ag-psd": "34.2.6",
+    "jszip": "3.10.1",
+    "pptxgenjs": "4.0.1",
+    "sharp": "0.34.5"
+  }
+}

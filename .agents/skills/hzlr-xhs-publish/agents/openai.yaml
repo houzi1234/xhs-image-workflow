@@ -1,0 +1,4 @@
+interface:
+  display_name: "hzlr-xhs-publish（小红书图文发布准备）"
+  short_description: "按顺序整理封面和配图，生成可复制稿件与本人手动发布核对清单"
+  default_prompt: "用 $hzlr-xhs-publish 帮我核对这一篇图文，按指定顺序整理配图和发布稿，最后由我手动发布。"

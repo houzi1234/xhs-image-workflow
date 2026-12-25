@@ -1,0 +1,4 @@
+interface:
+  display_name: "hzlr-image-to-psd（图片分层）"
+  short_description: "用黑白蒙版分离图片，或把透明 PNG 图层合成 PSD 和 PPTX。"
+  default_prompt: "用 $hzlr-image-to-psd 检查我提供的图层或原图与蒙版，生成分层 PSD 或 PPTX，并列出哪些内容能移动和隐藏。"

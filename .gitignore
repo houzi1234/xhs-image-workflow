@@ -1,0 +1,26 @@
+# 练习、账号及个人数据只留在本地
+/work/
+/output/
+.env
+.env.*
+*.local.*
+*.secret
+*.pem
+*.key
+*.sqlite*
+*.db
+*.log
+*.zip
+*.psd
+*.pptx
+*.png
+*.jpg
+*.jpeg
+*.webp
+!examples/images/*.png
+.DS_Store
+Thumbs.db
+node_modules/
+.venv/
+__pycache__/
+*.pyc

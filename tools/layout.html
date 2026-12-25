@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>图文拼版 · 侯子猎人</title>
+<style>
+*{box-sizing:border-box}body{color:#1f302b;background:#f5f5ee;font:16px/1.6 system-ui,sans-serif;margin:0}
+main{max-width:1030px;padding:4vw 28px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;margin:auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{font-size:13px;color:#51625c}header strong{letter-spacing:2px}h1{font-size:clamp(30px,4.2vw,46px);margin:.45em 0 .12em;letter-spacing:-1px}
+p{margin:0 0 22px;font-size:15px;color:#53615c}button,label{font:inherit;cursor:pointer;border-radius:10px}
+button{padding:12px;border:none;color:#194638;background:#e2eae2;flex:1;font-weight:600}
+button[aria-pressed=true]{color:#fff;background:#215542}button:focus-visible,label:focus-within{outline:3px solid #b98b00;outline-offset:3px}
+label{display:flex;align-items:center;gap:16px;padding:15px;background:white;border:1px solid #dbe1dc;margin-bottom:9px;position:relative}
+label b{color:#367561;flex-shrink:0}label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}#choose{margin:22px 0}
+#save{display:block;width:100%;background:#f5bd52;color:#282813;font-size:17px}button:disabled{opacity:.48;cursor:default}
+#tip{margin:12px 0 18px;min-height:3em;font-size:14px}figure{margin:0}canvas{background:#fff;width:100%;display:block;box-shadow:0 12px 40px #20372a16}
+figcaption{font-size:13px;text-align:center;color:#65766c;margin:10px}footer{border-top:1px solid #ccd5cd;padding-top:12px}
+@media(max-width:720px){main{grid-template-columns:1fr;max-width:510px;padding:26px 20px}figure{max-width:340px;margin:auto}}
+</style>
+<main>
+<section>
+<header><strong>侯子猎人 · 图文工具</strong><span>离线使用</span></header>
+<h1>拼一张竖版首图</h1>
+<p>按从上到下的顺序选图。等比留边，保留完整画面。</p>
+<nav><button id="pair" aria-pressed="true">实拍与效果</button><button id="trio" aria-pressed="false">三款模板合览</button></nav>
+<div id="choose"></div>
+<button id="save" disabled>下载 PNG</button>
+<p id="tip" role="status"></p>
+<footer>仅在当前浏览器处理。请保留原文件和应有的创作标识。</footer>
+</section>
+<figure><canvas id="preview" width="1536" height="2048" aria-label="首图预览"></canvas><figcaption>3∶4　·　1536 × 2048 像素</figcaption></figure>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const canvas=el('preview'),ctx=canvas.getContext('2d'),tip=el('tip');
+const slots=[null,null,null], serial=[0,0,0];
+let count=2;
+function render(){
+ const gap=count===2?0:10, h=(canvas.height-gap*(count-1))/count, w=canvas.width;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,canvas.height);
+ for(let i=0;i<count;i++){
+  const y=i*(gap+h),picture=slots[i]?.image;
+  if(picture){
+   const r=Math.min(w/picture.naturalWidth,h/picture.naturalHeight);
+   const a=picture.naturalWidth*r, b=picture.naturalHeight*r;
+   ctx.drawImage(picture,(w-a)/2,y+(h-b)/2,a,b);
+  }else{
+   ctx.fillStyle=['#dfebe2','#f7edda','#e3e9f4'][i];ctx.fillRect(0,y,w,h);
+   ctx.fillStyle='#3f6053';ctx.font='bold 76px system-ui';ctx.textAlign='center';
+   ctx.fillText('0'+(i+1),w/2,y+h/2+24);
+  }
+ }
+ const remaining=slots.slice(0,count).filter(x=>!x).length;
+ el('save').disabled=remaining>0;
+ tip.textContent=remaining?'还需选择 '+remaining+' 张图片。支持 PNG 和 JPEG，点击已选文件可替换。':'请检查图序、文字和留白。导出会重新生成图片，请在发布时按需声明 AI 使用情况。';
+}
+function change(n){
+ count=n;
+ el('pair').setAttribute('aria-pressed',String(n===2));el('trio').setAttribute('aria-pressed',String(n===3));
+ el('choose').replaceChildren();
+ for(let i=0;i<n;i++){
+  const label=document.createElement('label'), title=document.createElement('b'),name=document.createElement('span'),input=document.createElement('input');
+  title.textContent=n===2?['上 · 实拍','下 · 效果'][i]:'款式 0'+(i+1);
+  name.textContent=slots[i]?.name||'选择图片';input.type='file';input.accept='image/png,image/jpeg';
+  label.append(title,name,input);el('choose').append(label);
+  input.onchange=async()=>{
+   const file=input.files[0];if(!file)return;
+   const seq=++serial[i];slots[i]=null;name.textContent='读取中…';render();
+   let url;
+   try{
+    if(!['image/png','image/jpeg'].includes(file.type))throw Error();
+    const image=new Image();url=URL.createObjectURL(file);image.src=url;await image.decode();
+    if(seq!==serial[i])return;
+    slots[i]={image,name:file.name};name.textContent=file.name;render();
+   }catch(err){if(seq===serial[i]){name.textContent='无法读取，请重新选择';input.value='';render()}}
+   finally{if(url)URL.revokeObjectURL(url)}
+  };
+ }
+ render();
+}
+el('pair').onclick=()=>change(2);el('trio').onclick=()=>change(3);
+el('save').onclick=()=>{
+ if(el('save').disabled)return;
+ const file=count===2?'01-对照.png':'00-首图.png';
+ canvas.toBlob(blob=>{
+  if(!blob){tip.textContent='导出失败，请重新选择小一点的素材。';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ },'image/png');
+};
+change(2);
+</script>
+</html>
