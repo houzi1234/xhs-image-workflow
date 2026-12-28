@@ -1,9 +1,9 @@
 {
   "id": "hzlr-student-board",
   "name": "侯子猎人 · 图文工作台（学员版）",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "minAppVersion": "1.6.0",
-  "description": "新手引导与练习稿。优先扫码，无码可用安卓 USB 或导出文件夹。由本人核对、发布并登记结果。",
+  "description": "四个技能的问答引导。从图文 AI 二创试做一张，到导入成稿、核对和传图。优先扫码，无码可用安卓 USB 或导出文件夹。由本人核对、发布并登记结果。",
   "author": "侯子猎人",
   "isDesktopOnly": true
 }

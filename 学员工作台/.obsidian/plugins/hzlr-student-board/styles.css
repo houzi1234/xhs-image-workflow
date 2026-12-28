@@ -82,3 +82,73 @@
   .hz-scan {grid-template-columns:1fr;gap:12px}
   .hz-editor-foot button {flex:1 1 40%}
 }
+
+/* The instruction is always visible. Troubleshooting opens only for the active question. */
+.hz-board .hz-guide {background:var(--background-primary);padding:18px 20px;border-radius:16px}
+.hz-guide>summary {color:var(--text-normal);font-size:14px}
+.hz-guide ol {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:15px 0 18px}
+.hz-guide li {text-align:center;padding:6px 3px;background:var(--background-secondary);font-size:13px}
+.hz-guide li[aria-current] {background:#1c5a4c;color:#fff}
+.hz-qa {font-size:var(--font-ui-medium,14px);line-height:1.6;color:var(--text-normal);overflow-wrap:anywhere}
+.hz-modal .hz-qa {margin:12px 0;border-radius:12px;padding:14px 16px;background:var(--background-secondary)}
+.hz-qa .hz-instruction {border-left:3px solid #499982;padding-left:10px}
+.hz-qa .hz-question {display:block;margin:12px 0 6px;font-size:1.12em;letter-spacing:.01em}
+.hz-qa .hz-actions {margin:10px 0 0;gap:8px}
+.hz-qa button {max-width:100%;min-height:32px;height:auto;white-space:normal;line-height:1.35;padding:6px 12px}
+.hz-qa button.mod-cta {color:#fff;background:#1c5a4c}
+.hz-qa button.mod-cta:hover {background:#154539}
+.hz-qa button[aria-expanded] {color:var(--text-muted);box-shadow:none;background:none;text-decoration:underline;text-underline-offset:4px}
+.hz-qa button[aria-expanded=true] {color:var(--text-normal)}
+.hz-qa [hidden],.hz-advice:empty,.hz-qa .hz-actions:empty {display:none!important}
+.hz-rescue {margin-top:14px;padding-top:6px;border-top:1px solid var(--background-modifier-border)}
+.hz-advice:not(:empty) {margin-top:10px;padding:12px 14px;background:var(--background-primary-alt);border-radius:10px;border-left:3px solid #499982}
+.hz-advice[data-kind=required] {border-color:#d3993e}
+.hz-advice[data-kind=route] {border-color:#6693c1}
+.hz-advice button {margin-top:8px}
+.hz-qa pre.hz-usb-copy {white-space:pre-wrap;max-height:160px;overflow:auto;user-select:text}
+.hz-modal .hz-field:focus-within,.hz-modal .hz-check:focus-within {color:var(--text-accent)}
+.hz-board button:focus-visible,.hz-modal button:focus-visible {outline:2px solid var(--text-accent);outline-offset:2px}
+.hz-editor .modal-content {scroll-padding-top:14px}
+.hz-modal .hz-options summary {line-height:1.6}
+.hz-modal .hz-usb-head + .hz-usb-strip {margin:10px 0}
+.hz-modal .hz-manual small {flex:1 1 230px}
+@container (max-width:580px) {
+  .hz-board .hz-guide {padding:14px}
+  .hz-guide ol {display:flex;gap:5px;margin:10px 0}
+  .hz-guide li {display:none}
+  .hz-guide li[aria-current] {display:block;padding:4px 10px}
+  .hz-qa button {flex:1 1 auto}
+}
+
+/* The four lessons and local draft handoff live inside the student board. */
+.hz-shortcuts {padding:10px 0;border-bottom:1px solid var(--background-modifier-border)}
+.hz-shortcuts small {flex-basis:100%;line-height:1.5}
+.hz-board .hz-shortcuts button,.hz-tour button {
+  white-space:normal;max-width:100%;min-height:32px;height:auto;line-height:1.4;padding:6px 12px
+}
+.hz-tour .modal-content {overflow-y:auto;min-height:0}
+.hz-tour-heading {padding:4px 0 6px}
+.hz-tour-heading small {color:var(--text-muted);font-weight:600;letter-spacing:.04em}
+.hz-tour-heading h2 {margin:6px 0;font-size:21px;outline:none}
+.hz-skill-list {display:grid;gap:10px;margin:16px 0}
+.hz-tour .hz-skill-list button {
+  display:grid;justify-items:start;gap:4px;text-align:left;padding:14px 16px;
+  border-radius:12px;border:1px solid var(--background-modifier-border);box-shadow:none;
+  background:var(--background-secondary);color:var(--text-normal)
+}
+.hz-tour .hz-skill-list button:first-child {border-left:4px solid #499982}
+.hz-tour .hz-skill-list button:hover {background:var(--background-modifier-hover)}
+.hz-skill-list span {font-size:13px;color:var(--text-muted)}
+.hz-tour .hz-tour-nav {margin-top:18px;border-top:1px solid var(--background-modifier-border);padding-top:14px}
+.hz-tour .hz-options textarea {width:100%;resize:vertical;margin:6px 0;user-select:text}
+.hz-tour .hz-copy-status {line-height:1.6;font-size:14px;color:var(--text-normal)}
+.hz-tour .hz-usb-copy {max-height:200px;overflow:auto;line-height:1.6}
+.hz-tour .hz-warn:empty {display:none}
+
+/* Reference selection stays separate from the learner's original photograph. */
+.hz-tour .hz-reference-links {display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0}
+.hz-tour .hz-reference-input {margin:12px 0;min-width:0}
+.hz-tour .hz-reference-input label {min-width:0;grid-template-columns:minmax(0,1fr)}
+.hz-tour .hz-reference-input textarea {min-width:0;box-sizing:border-box;resize:vertical;overflow-wrap:anywhere}
+.hz-tour .hz-reference-input .hz-warn {font-size:13px}
+.hz-tour .hz-alt button {font-size:13px}

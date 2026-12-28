@@ -1,4 +1,4 @@
 interface:
   display_name: "hzlr-ecom-photo-style-transfer（图文 AI 二创）"
   short_description: "从参考提炼画风，用自己的实拍制作对照图，逐张保存提示词与笔记草稿"
-  default_prompt: "用 $hzlr-ecom-photo-style-transfer 分析参考画风，用我拍的照片做一张对照图，先给我看样张和完整提示词。"
+  default_prompt: "用当前项目学员版 $hzlr-ecom-photo-style-transfer 带我做第一篇图文 AI 二创。已有参考就接着做，没有就先介绍「地标照片变Q版徽章」示例、自己输入和去小红书找一篇三种方式。一次教一步，先试一张，等我确认。"
