@@ -1434,9 +1434,9 @@ class SkillTour extends Modal{
   }
   setup(mode,reference=null){
     this.mode=mode;this.reference=reference;
-    this.screen('在 Codex 打开完整项目','在 Codex 打开解压后的外层文件夹。能同时看到 README.md、examples 和「学员工作台」就对了。Obsidian 仍只打开「学员工作台」。',
+    this.screen('在 Codex 打开完整项目','打开有 README.md、AGENTS.md 和 examples 的文件夹。用小橘猫解压包时，直接选 Obsidian 打开的同一个文件夹。',
       '项目里能看到这三项吗？',[['看到了，拿指令',()=>this.command(mode)]],[
-        {kind:'required',name:'只有学员工作台',tip:'先回到上一级。若只有单独的库，请重新解压完整 ZIP，在 Codex 中打开包含 README.md 的一层。',action:['已打开完整项目',()=>this.command(mode)]},
+        {kind:'required',name:'只有学员工作台',tip:'找包含 README.md 和 examples 的文件夹。没有这两项时，请先完整解压。',action:['已打开完整项目',()=>this.command(mode)]},
         {kind:'optional',name:'找不到技能列表',tip:'不用手动安装。下一步的指令会指定本项目隐藏目录里的技能文件。',action:['跳过列表，拿指令',()=>this.command(mode)]},
         {kind:'optional',name:'还没有 Codex',tip:'可以先练习整理和传图。需要 AI 二创时再用能读取项目的 Codex 打开完整目录。',action:['跳过 AI，练习传图',()=>this.practice()]}
       ],()=>{
@@ -1488,7 +1488,7 @@ class SkillTour extends Modal{
       }],['已发送，查看下一步',next]
     ],[
       {kind:'route',name:'无法复制',tip:'展开指令后，选中文字手动复制。',action:['展开并选中指令',()=>{details.open=true;field.select()}]},
-      {kind:'required',name:'找不到技能文件',tip:'检查是否完整解压，Codex 要打开同时有 examples 和「学员工作台」的文件夹。',action:['重新检查目录',back]}
+      {kind:'required',name:'找不到技能文件',tip:'检查是否完整解压，Codex 要打开同时有 examples 和 README.md的文件夹。',action:['重新检查目录',back]}
     ],previous);
     const status=element(slot,'div','只复制文字。工作台不会替你发送素材或调用模型。','hz-copy-status');
     status.setAttribute('role','status');
@@ -1634,13 +1634,61 @@ function guide(board,rows,p,edit,start,example,tour){
       {kind:'required',tip:'没有明确结果就停在这里，稍后再查。确认成功后登记日期，确认投稿失败后才能恢复待发布。',action:['查看登记选项',result]}
     ]);
 }
+// Read-only cards are deliberately separate from the draft parser and all transfer actions.
+const DEMO='小橘猫案例';
+const KIND_NAMES={'全部分类':'全部','普通笔记':'普通图文','模板笔记':'模板','商单':'商单','练习稿':'练习稿'};
+// Keep this list as JSON. The packager reads it without executing plugin code.
+const SHOWCASE_DATA=[
+  ["137", "普通笔记", "旅行照变复古明信片", "先看海边小屋的轮廓，再对照天空和树叶的笔触。三张图都保留了原片的构图。", 3],
+  ["139", "普通笔记", "把人像画成透光水彩", "观察眼神和发丝。主体的五官保持清晰，背景用浅色水彩晕开。", 3],
+  ["T012", "模板笔记", "羊年年会 · 红金大屏", "上半张看舞台效果，下半张看主画面。切换三张图，对比不同构图给标题留了多少空间。", 3],
+  ["S001", "商单", "超广角破框美食海报", "先看最靠近镜头的食物，再看人物动作。三种商品保留同一版式，用不同底色区分口味。", 3]
+];
+const SHOWCASE=SHOWCASE_DATA.map(([id,kind,title,description,count])=>({
+  id,kind,title,description,pics:Array.from({length:count},(_,i)=>'入门示例/'+id+'-'+(i+1)+'.jpg')
+}));
+class DemoPreview extends Modal{
+  constructor(app,item){super(app);this.item=item}
+  onOpen(){
+    this.modalEl.classList.add('hz-demo-modal');
+    const p=this.contentEl,item=this.item;
+    element(p,'small','演示 · '+KIND_NAMES[item.kind]+' · 仅供预览','hz-muted');
+    element(p,'h2',item.title);
+    const frame=element(p,'div',undefined,'hz-demo-frame');
+    const actions=element(p,'div',undefined,'hz-demo-nav');
+    const prev=element(actions,'button','上一张');
+    const pos=element(actions,'span');pos.setAttribute('aria-live','polite');
+    const next=element(actions,'button','下一张');
+    element(p,'p',item.description);
+    let index=0;
+    const show=i=>{
+      index=Math.max(0,Math.min(i,item.pics.length-1));
+      frame.replaceChildren();picture(frame,this.app.vault,item.pics[index]);
+      pos.textContent=(index+1)+' / '+item.pics.length;
+      prev.disabled=index===0;next.disabled=index===item.pics.length-1;
+    };
+    prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1);
+    this.scope?.register([], 'ArrowLeft',()=>{show(index-1);return false});
+    this.scope?.register([], 'ArrowRight',()=>{show(index+1);return false});
+    show(0);
+  }
+  onClose(){this.contentEl.replaceChildren()}
+}
+function previewTile(card,v,path,title,status,run){
+  const tile=button(card,'',run,'hz-tile');
+  tile.setAttribute('aria-label',title+' · '+status);
+  const cover=element(tile,'span',undefined,'hz-cover');
+  if(path)picture(cover,v,path);else element(cover,'span','待添加封面');
+  element(tile,'strong',title,'hz-title');
+  element(tile,'span',status,'hz-meta');
+}
 class Board extends ItemView{
   constructor(leaf,plugin){super(leaf);this.plugin=plugin;this.cloud={}}
 
   getViewType(){return VIEW}
-  getDisplayText(){return '图文工作台'}
+  getDisplayText(){return '侯子猎人 · 图文工作台'}
   getIcon(){return 'layout-dashboard'}
-  async onOpen(){this.cloud=(await this.plugin.loadData())||{};this.kind='全部分类';this.stage='全部';this.query='';await this.refresh()}
+  async onOpen(){this.cloud=(await this.plugin.loadData())||{};this.kind='全部分类';this.stage=null;this.query='';await this.refresh()}
   async locate(f,stage){
     if(!this.previous||this.focus!==f.path)this.previous={kind:this.kind,stage:this.stage,query:this.query};
     this.focus=f.path;this.stage=stage;this.kind='全部分类';this.query='';
@@ -1672,6 +1720,8 @@ class Board extends ItemView{
   }
   async refresh(){
     const p=this.contentEl,v=this.app.vault;
+    const oldScroll=p.querySelector('.hz-cards')?.scrollTop||0;
+    const oldStage=p.querySelector('.hz-tools select')?.value;
     const version=this.version=(this.version||0)+1;
     const rows=[],errors=[];
     const files=v.getMarkdownFiles().filter(f=>/^图文稿件\/[STP]?\d{3,}\/稿件\.md$/.test(f.path));
@@ -1682,10 +1732,14 @@ class Board extends ItemView{
     if(version!==this.version)return;
     rows.sort((a,b)=>b.f.stat.mtime-a.f.stat.mtime);
     p.replaceChildren();p.classList.add('hz-board');
-    const banner=element(p,'div',undefined,'hz-banner');
-    element(banner,'small','侯子猎人   /   学员版  '+this.plugin.manifest.version);
-    element(banner,'h1','图文工作台');
-    element(banner,'div','本地整理 · 本人发布');
+    const demos=SHOWCASE.filter(d=>v.getAbstractFileByPath(d.pics[0]));
+    const first=!rows.length&&!errors.length;
+    if(this.stage===null&&rows.length)this.guideOpen=false;
+    if(this.stage===null)this.stage=first&&demos.length?DEMO:rows.some(r=>r.d.status==='待发布')?'待发布':'全部';
+    if(this.stage===DEMO&&!demos.length)this.stage='全部';
+    const head=element(p,'header',undefined,'hz-top');
+    const heading=element(head,'h2','全部成品图组');
+    const total=element(head,'span','','hz-total');total.setAttribute('role','status');
     const edit=async f=>new Editor(this,f,await v.read(f)).open();
     const start=async (type,seed,ready)=>{
       const f=await create(v,type);
@@ -1709,44 +1763,78 @@ class Board extends ItemView{
       await this.locate(f,d.status===DONE?'草稿':d.status);
       await edit(f);
     };
-    const manual=element(p,'div');
-    const first=!rows.length&&!errors.length;
     const tour=entry=>new SkillTour(this,entry,start,example).open();
-    const shortcuts=element(p,'div',undefined,'hz-actions hz-shortcuts');
-    if(!first)button(shortcuts,'图文 AI 二创',()=>tour('remix'));
+    const shortcuts=element(head,'div',undefined,'hz-actions hz-shortcuts');
+    button(shortcuts,'图文 AI 二创',()=>tour('remix'),'hz-primary');
     button(shortcuts,'全部 4 个技能',()=>tour());
     button(shortcuts,'导入成稿',()=>tour('import'));
-    if(first)element(shortcuts,'small','二创做图 · 笔记模板 · 图片分层 · 发布准备','hz-muted');
-    const createArea=first?element(p,'details',undefined,'hz-options'):p;
-    if(first)element(createArea,'summary','更多操作 · 其他笔记类型、飞书和使用说明');
-    const createRow=element(createArea,'div',undefined,'hz-actions');
+    if(!first)button(shortcuts,'＋ 普通笔记',()=>start('普通笔记'));
+    const createArea=element(shortcuts,'details',undefined,'hz-options');
+    element(createArea,'summary','更多操作');
+    const createRow=element(createArea,'div',undefined,'hz-create-menu');
     for(const type of Object.keys(TYPES).filter(k=>k!=='练习稿')){
       button(createRow,'＋ '+type,()=>start(type));
     }
     button(createRow,'载入练习稿',example);
     button(createRow,this.cloud.url?'飞书设置 · 已配置':'连接飞书',()=>new CloudModal(this).open());
-    button(createRow,'刷新',()=>this.refresh());
     button(createRow,'使用说明',()=>this.app.workspace.getLeaf('tab').openFile(v.getAbstractFileByPath(ENTRY)));
-    if(first){guide(this,[],manual,edit,start,example,tour);return}
+    element(createRow,'small','学员版 v'+this.plugin.manifest.version,'hz-muted');
+    createRow.onclick=()=>{createArea.open=false};
+    p.onclick=e=>{if(!createArea.contains(e.target))createArea.open=false};
+    createArea.onkeydown=e=>{if(e.key==='Escape'){createArea.open=false;createArea.querySelector('summary').focus()}};
+    const manual=element(p,'div',undefined,'hz-steps');
+    if(first&&!demos.length){guide(this,[],manual,edit,start,example,tour);return}
+    const tools=element(p,'div',undefined,'hz-tools');
+    const search=element(tools,'input');search.type='search';search.placeholder='搜索编号、标题、正文、标签或提示词';search.value=this.query;
+    search.setAttribute('aria-label','搜索图组');
+    const resetFocus=()=>{this.previous=null;this.focus=null;this.guideOpen=false};
+    const stages=['全部',...STATES,...(demos.length?[DEMO]:[])];
+    const stage=select(tools,stages,this.stage,x=>{
+      const switchSource=(this.stage===DEMO)!==(x===DEMO);
+      resetFocus();this.stage=x;
+      if(switchSource){this.kind='全部分类';this.query='';search.value=''}
+      draw();
+    });
+    stage.setAttribute('aria-label','筛选发布状态');
+    button(tools,'刷新',()=>this.refresh());
     const counts=element(p,'div',undefined,'hz-counts');
-    const tools=element(p,'div',undefined,'hz-actions');
+    counts.setAttribute('role','group');counts.setAttribute('aria-label','作品分类');
     const spot=element(p,'div',undefined,'hz-actions hz-location');
     const cards=element(p,'div',undefined,'hz-cards');
+    const tabs=Object.entries(KIND_NAMES).map(([kind,label])=>{
+      const b=button(counts,label,()=>{resetFocus();this.kind=kind;draw()});
+      return {kind,label,b};
+    });
     const draw=()=>{
-      const category=rows.filter(({d})=>this.kind==='全部分类'||this.kind===d.publish_category);
-      counts.replaceChildren();
-      for(const st of ['全部',...STATES]){
-        const n=category.filter(({d})=>st==='全部'||d.status===st).length;
-        button(counts,st+'  '+n,()=>{resetFocus();this.stage=st;draw()},this.stage===st?'hz-current':'');
+      const demo=this.stage===DEMO;
+      heading.textContent=demo?'小橘猫实战案例':'全部成品图组';
+      const terms=this.query.toLowerCase().split(/\s+/).filter(Boolean);
+      const matches=values=>{const text=values.join(' ').toLowerCase();return terms.every(t=>text.includes(t))};
+      const pool=demo?demos.filter(item=>matches([item.id,item.title,item.description,KIND_NAMES[item.kind]])):
+        rows.filter(({d})=>(this.stage==='全部'||d.status===this.stage)&&
+          matches([d.series_id,d.title,d.publish_category,KIND_NAMES[d.publish_category],d.body,...d.tags,d.prompt,...d.images.map(x=>x.prompt)]));
+      const subset=kind=>kind==='全部分类'?pool:pool.filter(x=>(demo?x.kind:x.d.publish_category)===kind);
+      for(const {kind,b,label} of tabs){
+        const n=subset(kind).length;
+        b.hidden=kind==='练习稿'&&!n&&kind!==this.kind;
+        b.setAttribute('aria-pressed',String(this.kind===kind));b.textContent=label+' · '+n;
       }
+      for(const option of stage.options){
+        const key=option.value,n=key===DEMO?demos.length:key==='全部'?rows.length:rows.filter(({d})=>d.status===key).length;
+        option.textContent=(key==='全部'?'我的全部稿件':key)+' · '+n;
+      }
+      const visible=subset(this.kind),size=demo?demos.length:rows.length;
+      total.textContent=(visible.length===size?'':visible.length+' / ')+size+' 组'+(demo?' · 演示':'');
       spot.replaceChildren();spot.hidden=true;
-      const visible=[];
-      cards.replaceChildren();
-      for(const {f,d} of category){
-        if(this.stage!=='全部'&&this.stage!==d.status)continue;
-        if(![d.series_id,d.title,d.body,d.tags.join(' '),d.prompt,...d.images.map(x=>x.prompt)].join(' ').toLowerCase().includes(this.query.toLowerCase()))continue;
-        visible.push({f,d});
+      cards.replaceChildren();cards.scrollTop=0;
+      for(const item of visible){
         const c=element(cards,'article',undefined,'hz-note');
+        if(demo){
+          previewTile(c,v,item.pics[0],item.id+' '+item.title,'演示 · '+KIND_NAMES[item.kind]+' · '+item.pics.length+' 张',
+            ()=>new DemoPreview(this.app,item).open());
+          continue;
+        }
+        const {f,d}=item;
         if(f.path===this.focus){
           c.classList.add('hz-focus');spot.hidden=false;
           element(spot,'strong',d.series_id+' 已定位到「'+d.status+'」');
@@ -1759,13 +1847,12 @@ class Board extends ItemView{
             Object.assign(this,this.previous);this.previous=null;this.focus=null;return this.refresh();
           });
         }
-        const cover=element(c,'div',undefined,'hz-cover');
-        if(d.images.length)picture(cover,v,f.parent.path+'/'+d.images[0].path);
-        else element(cover,'strong',d.series_id);
+        const caption=d.status+(d.status==='已发布'&&d.published_date?' · '+d.published_date:'')+' · '+d.images.length+' 张';
+        const title=d.title||'未命名草稿';
+        previewTile(c,v,d.images.length?f.parent.path+'/'+d.images[0].path:null,
+          title.startsWith(d.series_id+' ')?title:d.series_id+' '+title,caption,
+          ()=>this.app.workspace.getLeaf('tab').openFile(f,{state:{mode:'preview'}}));
         const info=element(c,'div',undefined,'hz-info');
-        element(info,'small',d.series_id+' · '+d.publish_category+' · '+d.status);
-        element(info,'h3',d.title||'未命名草稿');
-        element(info,'div',d.images.length+' 张配图'+(d.status==='已发布'?' · '+d.published_date:''),'hz-muted');
         const a=element(info,'div',undefined,'hz-actions');
         const ready=d.status==='待发布',pending=d.status===PENDING;
         if(ready)button(a,'传到小红书',()=>this.transfer(f),'mod-cta');
@@ -1782,16 +1869,24 @@ class Board extends ItemView{
         if(ready&&!practice(d))button(a,'导出备稿',()=>exportNote(v,f));
       }
       manual.replaceChildren();
-      if(visible.length||!rows.length)guide(this,visible,manual,edit,start,example,tour);
-      else button(cards,'没有匹配的稿件，清除筛选',()=>{
-        this.query='';this.stage='全部';this.kind='全部分类';return this.refresh();
-      });
+      if(demo){
+        const tip=element(manual,'div',undefined,'hz-demo-tip');
+        element(tip,'span','点封面看案例。演示图只供预览，不占用你的稿件编号。');
+        button(tip,'载入练习稿',example);
+        button(tip,'＋ 普通笔记',()=>start('普通笔记'));
+      }else if(visible.length||!rows.length){
+        if(!rows.length)this.guideOpen=true;
+        guide(this,visible,manual,edit,start,example,tour);
+      }
+      if(!visible.length&&(rows.length||demo))button(cards,'没有匹配的图组，清除筛选',()=>{
+        resetFocus();search.value='';this.query='';this.stage=demo?DEMO:'全部';stage.value=this.stage;this.kind='全部分类';draw();
+      },'hz-empty');
     };
-    const resetFocus=()=>{this.previous=null;this.focus=null;this.guideOpen=undefined};
-    select(tools,['全部分类',...Object.keys(TYPES)],this.kind,x=>{resetFocus();this.kind=x;draw()});
-    const search=element(tools,'input');search.type='search';search.placeholder='查编号、标题、正文、话题或提示词';search.value=this.query;
-    search.oninput=()=>{resetFocus();this.query=search.value.trim();draw()};
+    const searchNow=()=>{resetFocus();this.query=search.value.trim();draw()};
+    search.oninput=e=>{if(!e?.isComposing)searchNow()};
+    search.oncompositionend=searchNow;
     draw();
+    if(oldStage===this.stage&&!this.focus)cards.scrollTop=oldScroll;
     errors.forEach(({f,message})=>button(p,'查看异常稿件 '+f.parent.name+' · '+message,()=>this.app.workspace.getLeaf('tab').openFile(f),'hz-warn'));
   }
 }
@@ -1801,7 +1896,7 @@ module.exports=class StudentBoard extends Plugin{
     this.registerView(VIEW,leaf=>new Board(leaf,this));
     const show=async()=>{
       const {workspace,vault}=this.app;
-      if(!vault.getAbstractFileByPath(ENTRY)){new Notice('请将学员工作台文件夹作为独立仓库打开');return}
+      if(!vault.getAbstractFileByPath(ENTRY)){new Notice('请在「打开本地仓库」中选择含有 00-开始使用.md 的文件夹');return}
       let leaf=workspace.getLeavesOfType(VIEW)[0];
       if(!leaf){leaf=workspace.getLeaf('tab');await leaf.setViewState({type:VIEW,active:true})}
       await workspace.revealLeaf(leaf);

@@ -1,19 +1,6 @@
-.hz-board {overflow:auto;padding:clamp(14px,3vw,44px);container-type:inline-size}
-.hz-banner {padding:26px 30px;background:linear-gradient(115deg,#153e3b,#236557);color:#e3f2ea;border-radius:18px;margin-bottom:16px}
-.hz-banner h1 {font-size:30px;color:white;margin:8px 0;font-weight:700}
-.hz-banner small {color:#f5d7a0;letter-spacing:2px}
 .hz-board .hz-actions,.hz-modal .hz-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .hz-actions input[type=search] {flex:1;min-width:160px}
-.hz-board .hz-counts {display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:22px 0}
-.hz-counts button {height:54px;font-size:16px;border-radius:12px;background:var(--background-secondary);box-shadow:none;border:1px solid var(--background-modifier-border)}
-.hz-counts .hz-current {background:#215c50;color:white}
-.hz-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
-.hz-note {display:flex;align-items:stretch;overflow:hidden;border-radius:14px;border:1px solid var(--background-modifier-border);background:var(--background-primary)}
-.hz-info {padding:14px;flex:1;min-width:0;overflow-wrap:anywhere}
-.hz-info h3 {margin:8px 0;font-size:17px}
 .hz-muted,.hz-info small {font-size:13px;color:var(--text-muted)}
-.hz-cover {width:31%;display:grid;place-items:center;background:#e6efe6;color:#346256;font-size:24px}
-.hz-cover img {width:100%;height:100%;max-height:235px;object-fit:contain}
 .hz-modal {width:min(760px,92vw)}
 .hz-modal .hz-field:not([hidden]) {display:grid;gap:6px;margin:12px 0;font-size:14px;flex:1}
 .hz-field input,.hz-field textarea {width:100%;resize:vertical}
@@ -121,8 +108,6 @@
 }
 
 /* The four lessons and local draft handoff live inside the student board. */
-.hz-shortcuts {padding:10px 0;border-bottom:1px solid var(--background-modifier-border)}
-.hz-shortcuts small {flex-basis:100%;line-height:1.5}
 .hz-board .hz-shortcuts button,.hz-tour button {
   white-space:normal;max-width:100%;min-height:32px;height:auto;line-height:1.4;padding:6px 12px
 }
@@ -152,3 +137,99 @@
 .hz-tour .hz-reference-input textarea {min-width:0;box-sizing:border-box;resize:vertical;overflow-wrap:anywhere}
 .hz-tour .hz-reference-input .hz-warn {font-size:13px}
 .hz-tour .hz-alt button {font-size:13px}
+
+/* The student dashboard is isolated from normal notes. */
+.hz-board {
+  --hz-ink:#211f1c;--hz-muted:#716b64;--hz-line:#e8e1d8;--hz-paper:#fffefc;--hz-accent:#b74920;
+  padding:clamp(12px,2vw,32px);height:100%;overflow:auto;container-type:inline-size;
+  display:flex;flex-direction:column;gap:14px;background:var(--background-primary);font-family:var(--font-interface)
+}
+.theme-dark .hz-board {
+  --hz-ink:var(--text-normal);--hz-muted:var(--text-muted);
+  --hz-line:var(--background-modifier-border);--hz-paper:var(--background-primary-alt)
+}
+.hz-board>* {flex:none}
+.hz-board [hidden],.hz-board .hz-steps:empty {display:none!important}
+.hz-board .hz-top,.hz-board .hz-tools,.hz-board .hz-counts,.hz-board .hz-demo-tip {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.hz-board .hz-top h2 {font-size:1.3em;margin:0;font-weight:700}
+.hz-board .hz-total {color:var(--text-muted);font-size:var(--font-ui-small);font-variant-numeric:tabular-nums}
+.hz-board .hz-top .hz-shortcuts {gap:6px;margin:0 0 0 auto}
+.hz-board .hz-shortcuts button,.hz-board .hz-options summary,.hz-board .hz-demo-tip button {
+  background:var(--background-secondary);border:none;border-radius:9px;box-shadow:none;
+  padding:0 12px;line-height:32px;min-height:32px;font-size:13px;color:var(--text-normal)
+}
+.hz-board .hz-shortcuts button:hover,.hz-board .hz-options summary:hover,.hz-board .hz-demo-tip button:hover {background:var(--background-modifier-hover)}
+.hz-board .hz-shortcuts button.hz-primary {color:#fff;background:#184de6}
+.hz-board .hz-options {position:relative;margin:0}
+.hz-board .hz-options summary {cursor:pointer;list-style:none}
+.hz-board .hz-options summary::after {content:"⌄";margin-left:6px}
+.hz-board .hz-create-menu {
+  position:absolute;top:calc(100% + 5px);right:0;z-index:5;display:grid;gap:4px;
+  min-width:168px;padding:7px;background:var(--background-primary);
+  border-radius:12px;border:1px solid var(--hz-line);box-shadow:0 10px 26px #211f1c16
+}
+.hz-board .hz-create-menu button {margin:0;justify-content:start;background:transparent}
+.hz-board .hz-create-menu small {padding:5px 12px}
+.hz-board .hz-tools input[type=search],.hz-board .hz-tools select,.hz-board .hz-tools button {
+  font:inherit;box-shadow:none;height:44px;padding:0 15px;min-width:0;color:var(--hz-ink);
+  background:var(--hz-paper);border:1px solid var(--hz-line);border-radius:13px
+}
+.hz-board .hz-tools input[type=search] {flex:1 1 220px}
+.hz-board .hz-tools select {flex:0 1 190px;cursor:pointer}
+.hz-board .hz-tools button {padding:0 18px;cursor:pointer}
+.hz-board .hz-counts {gap:8px}
+.hz-board .hz-counts button {height:32px;border:0;box-shadow:none;background:var(--background-secondary);color:var(--text-normal);font-size:14px;border-radius:18px;padding:0 14px;cursor:pointer}
+.hz-board .hz-counts button:hover {background:var(--background-modifier-hover)}
+.hz-board .hz-counts button[aria-pressed=true] {background:var(--hz-accent);color:white}
+.hz-board .hz-demo-tip {font-size:13px;color:var(--text-muted);gap:6px}
+.hz-board .hz-demo-tip span {margin-right:auto}
+.hz-board .hz-demo-tip button {color:var(--hz-accent);background:none}
+.hz-board .hz-cards {
+  flex:1 1 0;min-height:260px;display:grid;align-content:start;grid-auto-rows:max-content;overflow-y:auto;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:3px
+}
+.hz-board .hz-note {
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:15px;
+  border:1px solid var(--hz-line);background:var(--hz-paper)
+}
+.hz-board .hz-note:hover,.hz-board .hz-note:focus-within {border-color:#c85e49}
+.hz-board button.hz-tile {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  gap:0;flex:none;padding:0;height:auto;min-width:0;width:100%;border:none;box-shadow:none;
+  background:transparent;color:var(--hz-ink);border-radius:14px;text-align:center;white-space:normal;cursor:pointer
+}
+.hz-board .hz-tile:focus-visible {outline-offset:-2px}
+.hz-board .hz-cover {display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;width:100%;height:clamp(170px,23cqw,320px);color:var(--hz-muted);overflow:hidden}
+.hz-board .hz-cover img {width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+.hz-board .hz-title {padding:10px 12px 3px;font-size:14px;line-height:1.45;font-weight:680;overflow-wrap:anywhere}
+.hz-board .hz-meta {font-size:12px;line-height:1.4;color:var(--hz-muted);padding:0 12px 10px}
+.hz-board .hz-info {padding:0 9px 10px;margin-top:auto}
+.hz-board .hz-info .hz-actions {margin:0;gap:5px;justify-content:center}
+.hz-board .hz-info button {font-size:12px;box-shadow:none;border:1px solid var(--hz-line);border-radius:8px;padding:0 9px}
+.hz-board .hz-empty {grid-column:1/-1;justify-self:center;margin-top:32px}
+.hz-board .hz-guide:not([open]) {padding:9px 14px}
+.hz-board .hz-steps:has(.hz-demo-tip) {order:1}
+.hz-demo-modal {width:min(680px,94vw)}
+.hz-demo-modal .hz-demo-frame {height:min(56vh,620px);text-align:center}
+.hz-demo-modal .hz-demo-frame img {width:100%;height:100%;object-fit:contain}
+.hz-demo-modal .hz-demo-nav {display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px}
+.hz-demo-modal p {color:var(--text-muted);line-height:1.65}
+@container (max-width:740px){
+  .hz-board .hz-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hz-board .hz-tools input[type=search] {flex-basis:100%}
+  .hz-board .hz-tools select {flex:1}
+  .hz-board .hz-cover {height:clamp(150px,36cqw,260px)}
+  .hz-board .hz-top .hz-shortcuts {flex-basis:100%;margin:0}
+  .hz-board .hz-demo-tip span {flex-basis:100%}
+}
+@container (max-width:410px){
+  .hz-board .hz-cards {grid-template-columns:1fr}
+  .hz-board .hz-cover {height:68cqw}
+  .hz-board .hz-counts button {padding:0 8px;font-size:13px}
+  .hz-board .hz-create-menu {left:0;right:auto}
+  .hz-board .hz-top .hz-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hz-board .hz-options summary {text-align:center}
+  .hz-board .hz-options .hz-create-menu {right:0;left:auto}
+}

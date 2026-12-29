@@ -38,3 +38,17 @@ __pycache__/
 !/学员工作台/.obsidian/plugins/hzlr-student-board/styles.css
 !/学员工作台/.obsidian/plugins/hzlr-student-board/manifest.json
 !/学员工作台/.obsidian/plugins/hzlr-student-board/offline.cjs
+
+# Published student preview assets only, never full drafts or plugin data.
+!/学员工作台/入门示例/
+/学员工作台/入门示例/*
+!/学员工作台/入门示例/侯子猎人.png
+!/学员工作台/入门示例/137-[123].jpg
+!/学员工作台/入门示例/139-[123].jpg
+!/学员工作台/入门示例/T012-[123].jpg
+!/学员工作台/入门示例/S001-[123].jpg
+!/学员工作台/00-双击开始.html
+
+# Only the reviewed public bundle belongs in downloads.
+/downloads/*
+!/downloads/hzlr-student.zip

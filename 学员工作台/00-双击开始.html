@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>打开工作台 · 侯子猎人</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#102554;font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:888px;margin:clamp(16px,5vh,56px) auto;padding:0 20px}
+article{background:white;box-shadow:0 12px 48px #1230650d;border-radius:24px;overflow:hidden}
+header{position:relative;isolation:isolate;color:#fff;background:#184de6;padding:34px 42px 36px}
+header img{position:absolute;bottom:-4px;right:4%;width:min(29%,205px);z-index:-1}
+header small{font-weight:650;letter-spacing:1px;color:#eaf1ff}
+h1{margin:14px 0 5px;line-height:1.25;font-size:clamp(25px,4vw,36px)}
+header p{color:#eef4ff;margin:0;max-width:70%}
+section{padding:28px 42px 30px}
+ol{list-style:none;padding:0;margin:0;counter-reset:s}
+li{counter-increment:s;position:relative;padding-left:43px}
+li+li{margin-top:24px}
+li:before{content:counter(s);position:absolute;left:0;top:0;width:29px;line-height:29px;border-radius:9px;color:#184de6;background:#edf2ff;font-weight:700;text-align:center}
+h2{font-size:18px;line-height:1.6;margin:0 0 4px}p{margin:3px 0;color:#475b7b}
+a{color:#144bcc;text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;background:#184de6;color:white;border:0;border-radius:11px;padding:11px 20px;font-weight:650;cursor:pointer}
+button:hover{background:#113bbd}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}.row a{font-size:14px}
+strong{color:#102554}kbd{display:inline-block;padding:1px 7px;border-radius:5px;border:1px solid #d5ddef;box-shadow:0 2px #e6eaf4;background:#f8faff;font:600 14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#20365b}
+details{font-size:14px;color:#566983;margin-top:8px}summary{cursor:pointer}
+input{display:block;border-radius:7px;color:#102554;background:#f4f7fd;border:1px solid #e1e8f4;padding:9px;width:100%;margin:8px 0;font:inherit}
+#result{font-size:14px;font-weight:600;color:#156450}#result.warn{color:#b64c09}
+aside{display:flex;gap:12px 20px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #e8edf5;margin-top:26px;padding-top:18px;font-size:14px;color:#526580}
+footer{text-align:center;margin:15px 0;color:#687894;font-size:13px}
+@media(max-width:610px){main{padding:0 10px}header,section{padding:22px}h1{max-width:74%}header img{width:28%;right:2%}li{padding-left:35px}.row{display:grid}h2{font-size:17px}body{font-size:15px}}
+</style>
+<main><article>
+<header><small>侯子猎人　/　图文工作台</small>
+<h1>第一次打开工作台</h1><p>文件夹已经建好。只需让 Obsidian 打开它。</p>
+<img id="teacher" src="入门示例/侯子猎人.png" alt="侯子猎人卡通老师"></header>
+<section>
+<ol><li><h2>复制当前文件夹的位置</h2>
+<p>先把整个文件夹放到准备长期保存作品的地方。移动后，请重新双击这个页面。</p>
+<div class="row"><button id="start" disabled>复制路径并打开 Obsidian</button><a href="https://obsidian.md/download" target="_blank" rel="noopener">还没安装？去官网下载</a></div>
+<div id="result" role="status"></div>
+<details id="fallback"><summary>查看路径或手动复制</summary>
+<input id="where" aria-label="当前工作台的完整路径" readonly onclick="this.select()">
+<p>复制上面的完整路径，然后<a href="obsidian://choose-vault">打开仓库管理器</a>。</p></details>
+<noscript>请在 Obsidian 中点「打开本地仓库」，选择本页所在的文件夹。</noscript>
+</li>
+<li><h2>选「打开本地仓库」，跳过「创建」</h2>
+<p>点「打开本地仓库」右侧的<strong>打开</strong>。英文界面选 Open folder as vault。</p>
+<p id="mac">按 <kbd>⌘ ⇧ G</kbd>，再按 <kbd>⌘ V</kbd> 粘贴路径，回车后点「打开」。</p>
+<p id="win">按 <kbd>Ctrl + L</kbd> 定位到地址栏，按 <kbd>Ctrl + V</kbd> 粘贴路径，回车后点「选择文件夹」。</p>
+</li>
+<li><h2>确认插件已开启，关闭设置</h2>
+<p>确认来源可信，点「信任仓库作者并启用插件」。如果跳到设置，找到<strong>「侯子猎人 · 图文工作台（学员版）」</strong>。右侧开关已亮，直接关闭设置。开关是灰色时才需要点一下。</p>
+<p>看到「小橘猫实战案例」和 4 张封面，就打开对了。点封面看案例，点「图文 AI 二创」开始做自己的图。</p>
+<details><summary>只看到说明，没看到画廊？</summary><p>在设置的「第三方插件」里找到「侯子猎人 · 图文工作台（学员版）」，确认来源可信再打开开关。找不到插件时，请重新完整解压，保留隐藏文件夹。</p></details>
+</li></ol>
+<aside><span>以后直接在 Obsidian 里选择这个工作台。</span><a id="again" hidden>已添加过，直接打开 →</a></aside>
+</section></article>
+<footer>学员版　·　图文 AI 二创　/　笔记模板　/　图片分层　/　发布准备</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function folderAt(url){
+  const u=new URL('.',url);
+  if(u.protocol!=='file:')return '';
+  let s=decodeURIComponent(u.pathname).replace(/\/$/,'');
+  if(!s||/[\x00-\x1f]/.test(s))return '';
+  if(u.host)return ('//'+u.host+s).replace(/\//g,'\\');
+  return /^\/[A-Za-z]:\//.test(s)?s.slice(1).replace(/\//g,'\\'):s;
+}
+let folder='';
+try{folder=folderAt(location.href)}catch{}
+const windows=/^[A-Za-z]:\\|^\\\\/.test(folder);
+$('mac').hidden=windows;$('win').hidden=!windows;
+$('where').value=folder;
+function check(){
+  if(!folder||!$('teacher').naturalWidth){
+    $('result').className='warn';$('result').textContent='请先完整解压 ZIP，再双击文件夹里的「00-双击开始.html」。';
+    return;
+  }
+  $('start').disabled=false;
+  $('again').href='obsidian://open?path='+encodeURIComponent(folder+(windows?'\\':'/'));
+  $('again').hidden=false;
+}
+const img=$('teacher');
+if(img.complete)check();else img.onload=img.onerror=check;
+$('start').onclick=async()=>{
+  let copied=false;
+  const box=$('fallback'),where=$('where');
+  try{
+    box.open=true;where.focus();where.select();copied=document.execCommand('copy');
+  }catch{}
+  if(!copied)try{await navigator.clipboard.writeText(folder);copied=true}catch{}
+  box.open=!copied;
+  $('result').className=copied?'':'warn';
+  $('result').textContent=copied?'路径已复制。允许浏览器打开 Obsidian，再按第 2 步粘贴。':'请手动复制下方路径，再点「打开仓库管理器」。';
+  if(copied){$('start').focus();location.href='obsidian://choose-vault'}
+};
+</script></html>

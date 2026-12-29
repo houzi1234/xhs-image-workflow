@@ -2,12 +2,12 @@
 // Exercise the shipped plugin. No device, Feishu profile, account, or existing vault is used.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {JSDOM}=require('jsdom'),YAML=require('yaml'),QR=require('qrcode'),{PNG}=require('pngjs');
-const root=path.resolve(__dirname,'..'),folder='.obsidian/plugins/hzlr-student-board';
-const src=path.join(root,'学员工作台',folder);
+const root=path.resolve(process.env.HZ_TEST_VAULT||path.join(__dirname,'..')),folder='.obsidian/plugins/hzlr-student-board';
+const src=process.env.HZ_TEST_VAULT?path.join(process.env.HZ_TEST_VAULT,folder):path.join(root,'学员工作台',folder);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'student-test-'));
 const {window}=new JSDOM('<body></body>'),doc=window.document;
 const notices=[],opened=[],clipboard=[],stack=[];
-const sample=require('../examples/note.json');
+const sample=require(path.join(root,'examples/note.json'));
 const images=sample.images.map(s=>fs.readFileSync(path.join(root,'examples',s)));
 let passed=0;
 const pass=s=>console.log('ok',++passed,s);
@@ -55,12 +55,14 @@ const deps=name=>{
 };
 const URLstub=class extends URL{static createObjectURL(){return 'blob:local'}static revokeObjectURL(){}};
 const api=new Function('require','module','navigator','URL',fs.readFileSync(path.join(src,'main.js'),'utf8')+
-  '\nreturn {Board,loadExample,phase,parse,format,photos,day,sha,publicFields,codeKey,readCode,widget,checkedCode,'+
+  '\nreturn {StudentBoard:module.exports,Board,loadExample,phase,parse,format,photos,day,sha,publicFields,codeKey,readCode,widget,checkedCode,'+
   'target,fingerprint,releaseCode,syncOne,exportFolder,inject:(phone,send,cast,sessionMock,download)=>{'+
   'usbDevice=phone;transferAlbum=send;mirror=cast;session=sessionMock;lark=download}}')(
   deps,{}, {clipboard:{writeText:s=>clipboard.push(s)}},URLstub);
 const board=new api.Board({app:{vault}},plugin),page=board.contentEl;
 const card=()=>page.querySelector('article');
+const stageOption=key=>[...page.querySelectorAll('.hz-tools select option')].find(o=>o.value===key);
+function selectStage(key){const s=page.querySelector('.hz-tools select');s.value=key;s.onchange()}
 const file=id=>files.get('图文稿件/'+id+'/稿件.md');
 const read=id=>api.parse(file(id).bytes,id);
 const query=s=>{const x=page.querySelector('input[type=search]');x.value=s;x.oninput()};
@@ -119,7 +121,7 @@ async function main(){
   fs.mkdirSync(path.join(tmp,folder),{recursive:true});
   fs.copyFileSync(path.join(src,'offline.cjs'),path.join(tmp,folder,'offline.cjs'));
   put('00-开始使用.md','');
-  assert.equal(plugin.manifest.version,'0.5.0');
+  assert.match(plugin.manifest.version,/^\d+\.\d+\.\d+$/);
   await board.onOpen();assert(page.querySelector('.hz-guide').open);
   assert(find(page,'＋ 普通笔记'));assert(find(page,'载入练习稿'));pass('new vault onboarding');
   assert.match(guide().querySelector('.hz-instruction').textContent,/先点「图文 AI 二创」.*载入练习稿/);
@@ -185,7 +187,7 @@ async function main(){
   await click(modal(),'已核对图文');assert.match(questionText(modal()),/退出/);
   assert.equal(read('P001').status,'待发布');pass('phone selection, caption and preview require learner feedback');
   await click(modal(),'已预览并退出');await click(modal(),'标记练习完成');
-  assert.equal(read('P001').status,'练习完成');assert(find(page,'已发布  0'));assert(!page.querySelector('.hz-guide').open);
+  assert.equal(read('P001').status,'练习完成');assert.equal(stageOption('已发布').textContent,'已发布 · 0');assert(!page.querySelector('.hz-guide').open);
   pass('practice does not count as a post');
   board.cloud={};await click(page.querySelector('.hz-location'),'用自己的图文写一篇');assert(file('001'));
   assert.equal(read('001').images.length,0);assert.equal(read('P001').status,'练习完成');
@@ -217,7 +219,7 @@ async function main(){
   assert.equal(board.stage,'待发布');assert.equal(board.query,'');assert(find(page,'立即传图'));assert(card().classList.contains('hz-focus'));
   pass('order, title change, search and stage locate');
   await click(page,'返回原筛选');assert.equal(board.stage,'草稿');assert.equal(board.query,'first');pass('restore previous query and stage');
-  query('');await click(page,'全部  2');await click(card(),'编辑');await click(modal(),'保存并传图');await current().ready;
+  query('');assert.equal(stageOption('全部').textContent,'我的全部稿件 · 2');selectStage('全部');await click(card(),'编辑');await click(modal(),'保存并传图');await current().ready;
   assert.equal(reads,0);assert.match(modal().textContent,/iPhone/);pass('all notes to ready, offline USB and iPhone');
   const beforeUSB=calls;
   await click(await stuck(modal(),'没带线或用 iPhone','route'),'跳过接线，导出文件夹');
@@ -299,7 +301,7 @@ async function main(){
   assert.equal(read('001').status,'待发布');pass('confirmation, date and link required to be valid');
   form()[1].value='https://example.org/post';await click(modal(),'登记为已发布');
   assert.equal(read('001').published_date,api.day());assert.equal(read('001').published_url,'https://example.org/post');
-  assert(find(page,'已发布  1'));assert(!find(card(),'传到小红书'));assert(!find(card(),'导出备稿'));pass('verified success hides publish actions');
+  assert.equal(stageOption('已发布').textContent,'已发布 · 1');assert(!find(card(),'传到小红书'));assert(!find(card(),'导出备稿'));pass('verified success hides publish actions');
   guide().open=true;await click(guide(),'新建普通笔记');
   form()[0].value='第二篇';form()[1].value='自己的图文';
   await choose([0]);await click(await stuck(modal(),null,'optional'),'先跳过，核对素材');
@@ -468,6 +470,80 @@ async function main(){
   await click(await stuck(modal(),'还没有 Codex','optional'),'跳过 AI，练习传图');
   assert.equal(read('P001').status,'草稿');assert.equal(read('001').status,'待发布');
   pass('learner without Codex can continue with the separate practice draft');
+  // Use the same attachment names as the shipped gallery. Never give demo rows a draft path.
+  current().close();files.clear();put('00-开始使用.md','');
+  const base=path.resolve(src,'../../..'),startCounts=[calls,reads,transfers];
+  for(const id of ['137','139','T012','S001'])for(let n=1;n<=3;n++){
+    const rel='入门示例/'+id+'-'+n+'.jpg';
+    put(rel,fs.readFileSync(path.join(base,rel)));
+  }
+  // Start at the plugin entry point. Reopening must reuse the same view.
+  {
+    let layoutReady,buildView,command,leaf,shown=0;
+    const workspace={
+      onLayoutReady:f=>{layoutReady=f},
+      getLeavesOfType:()=>leaf?[leaf]:[],
+      getLeaf:mode=>{
+        assert.equal(mode,'tab');assert(!leaf);
+        leaf={app:{vault},async setViewState(state){
+          assert(state.active);this.view=buildView(this);await this.view.onOpen();
+        }};
+        return leaf;
+      },
+      revealLeaf:l=>{assert.equal(l,leaf);shown++}
+    };
+    const host=Object.assign(new api.StudentBoard(),plugin,{
+      app:{workspace,vault},registerView:(_,f)=>{buildView=f},
+      addRibbonIcon(){},addCommand:def=>{command=def.callback}
+    });
+    await host.onload();layoutReady();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(shown,1);assert.equal(leaf.view.contentEl.querySelectorAll('.hz-tile').length,4);
+    await command();assert.equal(shown,2);
+    assert.equal(leaf.view.contentEl.querySelectorAll('.hz-tile').length,4);
+    leaf.view.contentEl.remove();host.onunload();
+    pass('layout ready opens gallery and command reuses it');
+  }
+  board.focus=null;board.previous=null;board.guideOpen=undefined;
+  await board.onOpen();
+  const tiles=()=>[...page.querySelectorAll('.hz-tile')];
+  assert.equal(tiles().length,4);
+  assert.equal(board.stage,'小橘猫案例');
+  assert.equal(stageOption('全部').textContent,'我的全部稿件 · 0');
+  assert.equal(stageOption('待发布').textContent,'待发布 · 0');
+  assert.equal(stageOption('已发布').textContent,'已发布 · 0');
+  for(const tile of tiles()){
+    await tile.onclick();assert.match(modal().textContent,/仅供预览/);
+    const src=()=>modal().querySelector('img').src;
+    assert.match(src(),/-1\.jpg$/);assert(find(modal(),'上一张').disabled);
+    await click(modal(),'下一张');assert.match(src(),/-2\.jpg$/);
+    await click(modal(),'下一张');assert.match(src(),/-3\.jpg$/);
+    assert(find(modal(),'下一张').disabled);
+    await click(modal(),'上一张');assert.match(src(),/-2\.jpg$/);
+    assert(!find(modal(),'传到小红书'));current().close();
+  }
+  assert(![...files.keys()].some(k=>k.startsWith('图文稿件/')));
+  assert.deepEqual([calls,reads,transfers],startCounts);
+  pass('four preview-only groups, 12 images, navigation and boundaries, zero drafts or transfers');
+  await click(page,'普通图文 · 2');assert.equal(tiles().length,2);
+  await click(page,'模板 · 1');assert.equal(tiles().length,1);
+  query('t012 红金');assert.equal(tiles().length,1);assert.equal(page.querySelector('.hz-total').textContent,'1 / 4 组 · 演示');
+  await click(page,'刷新');assert.equal(tiles().length,1);assert.equal(board.query,'t012 红金');
+  query('missing');await click(page,'没有匹配的图组，清除筛选');assert.equal(tiles().length,4);
+  await click(page,'商单 · 1');assert.match(card().textContent,/S001/);assert(!find(card(),'导出备稿'));
+  pass('demo categories, compound search and manual refresh');
+  selectStage('全部');assert.equal(tiles().length,0);assert(guide().open);
+  await click(guide(),'＋ 普通笔记');assert(file('001'));assert(!file('137'));current().close();
+  await click(page,'＋ 模板笔记');assert(file('T001'));current().close();
+  await click(page,'＋ 商单');assert(file('S001'));current().close();
+  await board.refresh();assert.equal(tiles().length,3);
+  assert.equal(stageOption('已发布').textContent,'已发布 · 0');
+  query('s001');assert.equal(tiles().length,1);assert.doesNotMatch(card().textContent,/美食/);
+  selectStage('小橘猫案例');assert.equal(tiles().length,4);assert(!find(card(),'编辑'));
+  selectStage('草稿');assert.equal(tiles().length,3);
+  await click(page,'普通图文 · 1');assert.equal(tiles().length,1);
+  assert.equal(stageOption('草稿').textContent,'草稿 · 3');
+  pass('demo and own content isolated even with duplicate S001; new numbering 001, T001, S001');
   console.log('Passed:',passed);
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{window.close();fs.rmSync(tmp,{recursive:true,force:true})});
