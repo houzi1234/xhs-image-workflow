@@ -1,65 +1,169 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>打开工作台 · 侯子猎人</title>
+<title>侯子猎人图文工作台 · 新手向导</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#102554;font:16px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-main{max-width:888px;margin:clamp(16px,5vh,56px) auto;padding:0 20px}
-article{background:white;box-shadow:0 12px 48px #1230650d;border-radius:24px;overflow:hidden}
-header{position:relative;isolation:isolate;color:#fff;background:#184de6;padding:34px 42px 36px}
-header img{position:absolute;bottom:-4px;right:4%;width:min(29%,205px);z-index:-1}
-header small{font-weight:650;letter-spacing:1px;color:#eaf1ff}
-h1{margin:14px 0 5px;line-height:1.25;font-size:clamp(25px,4vw,36px)}
-header p{color:#eef4ff;margin:0;max-width:70%}
-section{padding:28px 42px 30px}
-ol{list-style:none;padding:0;margin:0;counter-reset:s}
-li{counter-increment:s;position:relative;padding-left:43px}
-li+li{margin-top:24px}
-li:before{content:counter(s);position:absolute;left:0;top:0;width:29px;line-height:29px;border-radius:9px;color:#184de6;background:#edf2ff;font-weight:700;text-align:center}
-h2{font-size:18px;line-height:1.6;margin:0 0 4px}p{margin:3px 0;color:#475b7b}
-a{color:#144bcc;text-decoration:none}a:hover{text-decoration:underline}
-button{font:inherit;background:#184de6;color:white;border:0;border-radius:11px;padding:11px 20px;font-weight:650;cursor:pointer}
-button:hover{background:#113bbd}button:disabled{opacity:.45;cursor:default}
-.row{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}.row a{font-size:14px}
-strong{color:#102554}kbd{display:inline-block;padding:1px 7px;border-radius:5px;border:1px solid #d5ddef;box-shadow:0 2px #e6eaf4;background:#f8faff;font:600 14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#20365b}
-details{font-size:14px;color:#566983;margin-top:8px}summary{cursor:pointer}
-input{display:block;border-radius:7px;color:#102554;background:#f4f7fd;border:1px solid #e1e8f4;padding:9px;width:100%;margin:8px 0;font:inherit}
-#result{font-size:14px;font-weight:600;color:#156450}#result.warn{color:#b64c09}
-aside{display:flex;gap:12px 20px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #e8edf5;margin-top:26px;padding-top:18px;font-size:14px;color:#526580}
-footer{text-align:center;margin:15px 0;color:#687894;font-size:13px}
-@media(max-width:610px){main{padding:0 10px}header,section{padding:22px}h1{max-width:74%}header img{width:28%;right:2%}li{padding-left:35px}.row{display:grid}h2{font-size:17px}body{font-size:15px}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f1f5fb;color:#102554;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:780px;margin:clamp(16px,8vh,84px) auto;padding:0 18px}
+article{background:white;box-shadow:0 16px 54px #153a7a10;border-radius:24px;overflow:hidden}
+header{position:relative;isolation:isolate;color:white;background:#184de6;padding:32px 40px;min-height:148px;display:flex;align-items:center}
+header img{position:absolute;bottom:0;right:6%;height:96%;max-width:30%;object-fit:contain;object-position:center bottom;z-index:-1}
+header div{max-width:72%}header small{font-size:14px;font-weight:600;letter-spacing:1px;color:#e9efff}
+h1{margin:6px 0 0;line-height:1.25;font-size:34px}
+.body{padding:26px 40px 25px}
+ol{display:flex;gap:8px;padding:0;list-style:none;margin:0 0 30px}
+li{flex:1;font-size:14px;color:#65748e;font-weight:500;position:relative}
+li:before{content:"";display:block;height:5px;background:#e9edf5;border-radius:6px;margin-bottom:7px}
+li[aria-current]{color:#184de6;font-weight:700}
+li[aria-current]:before{background:#184de6}
+li.past:before{background:#a7c1ff}
+section{min-height:186px}
+h2{font-size:25px;line-height:1.38;margin:0 0 12px;outline:none}
+p{margin:8px 0 0;color:#475e7f;overflow-wrap:anywhere}
+strong{color:#102554}
+a,.link,summary{color:#174cc9;text-decoration:none;cursor:pointer;font-size:15px}
+a:hover,.link:hover,summary:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:none;padding:0}
+:focus-visible{outline:3px solid #ff761b;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+#next{font-size:18px;background:#184de6;color:white;border-radius:12px;padding:11px 26px;min-width:152px;font-weight:650}
+#next:hover{background:#123dbb}
+footer,.row,.buttons,.choices{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
+footer{border-top:1px solid #e5ebf5;padding-top:20px;margin-top:22px;justify-content:space-between;gap:12px}
+.buttons{margin-left:auto;gap:22px}
+#back{color:#465e84}
+.row{margin-top:16px}.choices{gap:10px;margin-top:16px}
+.choices button{padding:9px 16px;border:1px solid #c9d5e9;border-radius:11px;font-weight:600}
+.choices button[aria-pressed=true]{background:#eef4ff;border-color:#184de6;color:#184de6}
+.choices button[aria-pressed=true]:before{content:"✓ ";font-weight:bold}
+.tip{display:inline-block;margin-top:14px;border-radius:9px;background:#fff3e6;color:#98420f;font-size:15px;font-weight:600;padding:6px 12px}
+.keys{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+kbd{display:inline-block;padding:4px 10px;border-radius:7px;border:1px solid #d5ddef;box-shadow:0 2px #e1e8f5;background:#f7f9fe;font:600 16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#1c3668}
+summary{width:fit-content;color:#526580}details{margin-top:16px;font-size:14px}
+details[open]{padding:12px 16px;border-radius:12px;background:#f4f7fd}
+textarea{display:block;border-radius:7px;color:#102554;background:white;border:1px solid #cbd7e7;padding:9px;width:100%;margin:10px 0;font:inherit;resize:vertical;overflow-wrap:anywhere}
+code{font-size:14px;overflow-wrap:anywhere}
+#result{font-size:15px;font-weight:600;color:#126451;white-space:pre-line;overflow-wrap:anywhere}
+#result:not(:empty){margin-top:14px}
+#result.warn{color:#a0410a}
+@media(max-width:630px){
+main{padding:0 12px;margin:14px auto}article{border-radius:18px}
+header{padding:22px 20px;min-height:114px}header img{right:3%}header small{font-size:12px}
+h1{font-size:26px}h2{font-size:22px}.body{padding:20px}
+li{font-size:13px;white-space:nowrap}ol{margin-bottom:24px;gap:5px}
+section{min-height:212px}.buttons{gap:16px}footer{margin-top:18px;padding-top:16px}
+#next{min-width:122px;font-size:17px;padding:11px 17px}
+.keys{gap:6px}kbd{font-size:14px;padding:4px 7px}.choices button{padding:9px 11px}
+}
+@media(max-width:395px){.buttons{width:100%;justify-content:space-between}#next{margin-left:auto}li{font-size:12px}.body{padding:18px 16px}}
+main{margin:clamp(12px,4vh,48px) auto}
+header{min-height:126px;padding:23px 36px}header img{height:96%;right:5%}
+h1{font-size:clamp(23px,4.2vw,31px)}
+.body{padding-top:21px}
+nav{display:flex;align-items:center;gap:8px 20px;border-bottom:1px solid #e3eaf6;margin-bottom:24px}
+nav button{font-size:15px;color:#586c8b;padding:0 0 10px;border-bottom:3px solid transparent}
+nav button[aria-current]{font-weight:bold;color:#184de6;border-color:#184de6}
+nav #pause{margin-left:auto}
+.pair,.routes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.tile{position:relative;display:flex;text-align:left;align-items:center;gap:16px;border:1px solid #d6e0ef;border-radius:14px;padding:10px;transition:background .12s}
+.tile:hover,.routes button:hover{background:#f3f7ff;border-color:#7695e2}
+.tile[aria-pressed=true]{background:#f1f6ff;border-color:#184de6;box-shadow:0 0 0 1px #184de6}
+.tile[aria-pressed=true]:after{content:"✓";position:absolute;top:9px;right:9px;font-size:14px;text-align:center;width:23px;height:23px;line-height:23px;background:#184de6;color:white;border-radius:50%}
+.tile img{width:43%;height:auto;aspect-ratio:3/4;object-fit:contain;border-radius:8px;background:#e6edf9}
+.tile b,.routes b{display:block;font-size:17px}
+.tile small,.routes small{display:block;color:#516587;font-size:14px;margin-top:2px}
+.routes button{border:1px solid #d6e0ef;padding:14px 18px;text-align:left;border-radius:14px}
+.routes button:first-child{border-color:#8fafef;background:#f1f6ff}
+.routes button:first-child b{color:#174cc9}
+.routes button span{display:block;font-size:14px;color:#174cc9}
+.routes.single{grid-template-columns:1fr}
+footer:has(.buttons:empty){display:none}
+#memo{padding:12px 14px;background:#f0f5ff;border-radius:12px;margin:0 0 20px}
+#memo button{font-size:15px;font-weight:bold;color:#1645bd;text-align:left}
+#resumeCode{width:9em;font:inherit;letter-spacing:1px;border:1px solid #bfcee6;border-radius:8px;padding:7px}
+#pausePanel{padding-bottom:15px}
+#pauseValue{font:700 25px/1.5 ui-monospace,monospace;letter-spacing:2px;color:#184de6}
+.command{background:#eff4fd;border-radius:10px;padding:10px 13px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+div.command button{font-weight:600}
+button[data-to]{text-align:left}
+#mini{margin-top:14px;text-align:center}
+#mini button{font-size:14px;color:#536b91}
+#copied{margin-top:7px}
+#heading:focus{outline:none}
+#panel p{max-width:40em}
+@media(max-width:650px){
+header{min-height:105px;padding:20px}nav{gap:10px}nav button{font-size:13px}
+.pair,.routes{gap:10px}
+.tile{display:block;text-align:center;padding:7px}
+.tile img{width:100%;max-height:190px;display:block;margin-bottom:6px}
+.tile b,.routes b{font-size:16px}.tile small,.routes small{font-size:13px}
+.routes button{padding:10px}
+}
+@media(max-width:395px){nav{gap:7px}nav button{font-size:12px}.routes{grid-template-columns:1fr}#pause{white-space:nowrap}.tile b{font-size:15px}}
+
+#memo button{display:block}
+#memo button+button{margin-top:8px;color:#486487}
+#resumeCode{background:white;color:inherit}
+#panel .choices button{min-height:44px}
+#switch{color:#526580}
+#pausePanel h2{margin-bottom:6px}
+#footer{row-gap:8px}
+@media (max-width:420px){#switch{font-size:14px}}
+.wb-steps{display:flex;gap:6px;margin:0 0 18px;font-size:14px}
+.wb-steps span{flex:1;border-top:4px solid #e3eaf6;color:#61708b;padding-top:6px}
+.wb-steps .now{border-color:#184de6;color:#184de6;font-weight:bold}
+.wb-steps .done{border-color:#14a383;color:#13624f}
+.wb-proof{padding:16px 0 6px}
+#wbPick{background:#184de6;border-radius:10px;padding:12px 24px;color:white;font-weight:bold;font-size:17px}
+@media(max-width:430px){.wb-steps{font-size:12px;gap:4px}}
 </style>
 <main><article>
-<header><small>侯子猎人　/　图文工作台</small>
-<h1>第一次打开工作台</h1><p>文件夹已经建好。只需让 Obsidian 打开它。</p>
+<header><div><small>侯子猎人　/　图文工作台</small><h1 id="banner">做出第一篇图文</h1></div>
 <img id="teacher" src="入门示例/侯子猎人.png" alt="侯子猎人卡通老师"></header>
-<section>
-<ol><li><h2>复制当前文件夹的位置</h2>
-<p>先把整个文件夹放到准备长期保存作品的地方。移动后，请重新双击这个页面。</p>
-<div class="row"><button id="start" disabled>复制路径并打开 Obsidian</button><a href="https://obsidian.md/download" target="_blank" rel="noopener">还没安装？去官网下载</a></div>
+<div class="body">
+
+<nav aria-label="两个独立环节">
+<button id="navLocal">① 做图入库</button>
+<button id="navPublish">② 同步与发布</button>
+<button id="pause">暂停</button>
+</nav>
+<div id="memo" hidden><button id="resume"></button></div>
+<div id="pausePanel" hidden>
+<h2>先停在这里</h2><p id="saved"></p>
+<div class="row"><span id="pauseValue"></span><button class="link" id="copyCode">复制短码</button></div>
+<p>短码只记步骤。请先在工作台存为草稿，图片也记得保存。</p>
+<p>下次打开本页点「继续上次」，或在「用短码继续」输入上面的数字。</p>
+<div class="row"><button class="link" id="continue">继续这一步 →</button></div>
+</div>
+<div id="screen">
+<section aria-labelledby="heading">
+<h2 id="heading" tabindex="-1">准备打开工作台</h2>
+<noscript>请用电脑浏览器启用 JavaScript。也可以在 Obsidian 点「打开本地仓库」，选择这个文件夹。</noscript>
+<div id="panel"></div>
 <div id="result" role="status"></div>
-<details id="fallback"><summary>查看路径或手动复制</summary>
-<input id="where" aria-label="当前工作台的完整路径" readonly onclick="this.select()">
-<p>复制上面的完整路径，然后<a href="obsidian://choose-vault">打开仓库管理器</a>。</p></details>
-<noscript>请在 Obsidian 中点「打开本地仓库」，选择本页所在的文件夹。</noscript>
-</li>
-<li><h2>选「打开本地仓库」，跳过「创建」</h2>
-<p>点「打开本地仓库」右侧的<strong>打开</strong>。英文界面选 Open folder as vault。</p>
-<p id="mac">按 <kbd>⌘ ⇧ G</kbd>，再按 <kbd>⌘ V</kbd> 粘贴路径，回车后点「打开」。</p>
-<p id="win">按 <kbd>Ctrl + L</kbd> 定位到地址栏，按 <kbd>Ctrl + V</kbd> 粘贴路径，回车后点「选择文件夹」。</p>
-</li>
-<li><h2>确认插件已开启，关闭设置</h2>
-<p>确认来源可信，点「信任仓库作者并启用插件」。如果跳到设置，找到<strong>「侯子猎人 · 图文工作台（学员版）」</strong>。右侧开关已亮，直接关闭设置。开关是灰色时才需要点一下。</p>
-<p>看到「小橘猫实战案例」和 4 张封面，就打开对了。点封面看案例，点「图文 AI 二创」开始做自己的图。</p>
-<details><summary>只看到说明，没看到画廊？</summary><p>在设置的「第三方插件」里找到「侯子猎人 · 图文工作台（学员版）」，确认来源可信再打开开关。找不到插件时，请重新完整解压，保留隐藏文件夹。</p></details>
-</li></ol>
-<aside><span>以后直接在 Obsidian 里选择这个工作台。</span><a id="again" hidden>已添加过，直接打开 →</a></aside>
-</section></article>
-<footer>学员版　·　图文 AI 二创　/　笔记模板　/　图片分层　/　发布准备</footer>
-</main>
+<details id="fallback" hidden>
+<summary id="copyLabel">手动复制</summary>
+<textarea id="where" aria-label="复制内容" readonly rows="3" onclick="this.select()"></textarea>
+<p id="manual"></p>
+</details>
+</section>
+<footer id="footer"><button class="link" id="skip" hidden></button>
+<div class="buttons"><button id="back" hidden>上一步</button><button id="next" disabled>下一步 →</button></div></footer>
+</div></div></article>
+<div id="mini"><button id="switch" hidden></button>
+<details id="loadBox"><summary style="margin:auto">用短码继续</summary>
+<input id="resumeCode" aria-label="进度短码" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6 位数字">
+<button class="link" id="load">继续</button><div role="status" id="loadError"></div>
+</details></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const companion=document.documentElement.hasAttribute("data-companion");
+const entries=/*WORKBUDDY*/{};
+const files=/*CHECKS*/{};
 function folderAt(url){
   const u=new URL('.',url);
   if(u.protocol!=='file:')return '';
@@ -70,30 +174,455 @@ function folderAt(url){
 }
 let folder='';
 try{folder=folderAt(location.href)}catch{}
-const windows=/^[A-Za-z]:\\|^\\\\/.test(folder);
-$('mac').hidden=windows;$('win').hidden=!windows;
-$('where').value=folder;
-function check(){
-  if(!folder||!$('teacher').naturalWidth){
-    $('result').className='warn';$('result').textContent='请先完整解压 ZIP，再双击文件夹里的「00-双击开始.html」。';
+if(companion)folder="";
+const windows=folder ? /^[A-Za-z]:\\|^\\\\/.test(folder) : /Win/i.test(navigator.platform);
+const paths=Object.values(files).flat();
+if(!paths.length)for(const name of ['hzlr-ecom-photo-style-transfer','hzlr-xhs-template-note','hzlr-image-to-psd','hzlr-xhs-publish'])paths.push('.agents/skills/'+name+'/SKILL.md');
+if(!Object.keys(files).length)paths.push('.agents/skills/hzlr-xhs-publish/scripts/prepare.py');
+const inspect="请只在当前已打开的工作目录做只读检查。只读取以下四个 SKILL.md 的名称和简介，检查其他列出的文件是否存在且非空。不要遍历个人文件、查看稿件和账号配置，不联网、不执行项目脚本、不写文件、不发布。逐项给出实际读到的技能名称与相对路径，报告缺失或无权访问的文件，区分文件存在与技能是否已加载。若无法访问工作目录，请告诉我该怎么选。\n"+paths.join("\n");
+const demo="请只在当前学员工作台使用 .agents/skills/hzlr-xhs-publish/SKILL.md。确认本机有 Python 3.9 以上，使用该版本加 -B 运行 .agents/skills/hzlr-xhs-publish/scripts/prepare.py，输入 examples/note.json，输出 work/ready-test。若目录已存在，换用未使用的编号名称。只处理随包示例，不读取本人稿件、不联网、不装软件、不接手机、不投稿。核对输出目录内的发布稿.txt、发布核对清单.md 和 images 里的两张编号图，返回实际路径及结果。不能执行就说明卡在哪一步。";
+const real="请使用本工作台 .agents/skills/hzlr-xhs-publish/SKILL.md 和随附的 prepare.py，只处理我指定的图文稿件/001/note.json 和它引用的配图，整理到新目录 work/ready-001。若目录已存在请换一个新编号，保留原稿。只做本地备稿，核对封面、图序、发布稿，报告输出位置。不登录、不同步、不发布，不代我确认权限。";
+async function exists(root,path){
+  let dir=root;
+  const parts=path.split("/"),filename=parts.pop();
+  for(const part of parts)dir=await dir.getDirectoryHandle(part);
+  const handle=await dir.getFileHandle(filename);
+  return (await handle.getFile()).size>0;
+}
+const press=windows?'Ctrl + V':'⌘ V';
+const choose=windows?'选择文件夹':'打开';
+const keyboard='<div class="keys"><kbd>'+(windows?'Ctrl + L':'⌘ ⇧ G')+'</kbd> → <kbd>'+press+'</kbd> → 回车</div>';
+const appURL=folder?'obsidian://open?path='+encodeURIComponent(folder+(windows?'\\':'/')):'';
+const link=(href,label)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+const help=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>';
+const alt=(target,label)=>'<button class="link" data-to="'+target+'">'+label+'</button>';
+const wbLinks=Object.keys(entries).map(name=>'<a download="'+name+'" href="data:application/zip;base64,'+entries[name]+'">'+name+'</a>').join('<br>');
+const wbHelp=help('想在技能列表中点选？','<p>可选。先保存需要的入口，再到「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」逐个导入小 ZIP。在「已安装」启用，回原文件夹新开会话。</p><p>'+(wbLinks||'入口随学员整合包提供。')+'</p><p>请勿上传整个工作台。入口只读取本地原件，已有可用入口就跳过。</p>');
+const pathHelp=help('路径没复制上？','<p>复制下面的路径，再粘贴到文件夹选择窗口。</p><textarea readonly id="path" aria-label="工作台路径" onclick="this.select()"></textarea>');
+const pythonHelp=help('没有 Python 或 AI 无法运行？','<p>可先跳过，直接从工作台导出图片。需要自动备稿时，安装 '+link('https://www.python.org/downloads/','Python 3.9 以上版本')+'，重启助手。</p><p>也能在工作台根目录的终端手动测试，输出目录已存在时请换新名称。</p><code>'+(windows?'py -3':'python3')+' -B .agents/skills/hzlr-xhs-publish/scripts/prepare.py examples/note.json work/ready-test</code>');
+const toolsURL='https://developer.android.google.cn/tools/releases/platform-tools?hl=zh-cn';
+const legacy=/*LEGACY*/false;
+const autoDraft=/*AUTO_DRAFT*/true;
+const localDraft=()=>local()&&autoDraft;
+const thumbnails=/*THUMBNAILS*/['入门示例/137-1.jpg','入门示例/139-1.jpg'];
+const clients=['WorkBuddy','ChatGPT','Codex'];
+const styles=[
+ ['复古明信片','适合风景、街道','复古纸质旅行明信片，米白纸纹、暖橘与湖蓝套色、细腻的版画颗粒，保留原有光影层次'],
+ ['透光水彩','适合人物、宠物','以清透的水彩轻叠，留出纸白，亮部自然晕开，主体和眼神清晰，背景用淡彩虚化']
+];
+let client=clients[0],style=0,os=windows?'Windows':'Mac',idea=false;
+const options=(name,labels,current)=>'<div class="choices">'+labels.map(item=>'<button data-kind="'+name+'" aria-pressed="'+(current===item)+'">'+item+'</button>').join('')+'</div>';
+function tiles(){
+  return '<div class="pair">'+styles.map(([name,desc],n)=>'<button class="tile" data-style="'+n+'" aria-pressed="'+(style===n)+'"><img alt="'+name+'前后对照" src="'+thumbnails[n]+'"><span><b>'+name+'</b><small>'+desc+'</small></span></button>').join('')+'</div>';
+}
+const local=()=>client!=='ChatGPT';
+function prompt(){
+  const task=idea?'请画出我描述的日常小场景，没补充时就画「清晨窗台上晒太阳的橘猫，旁边放着一杯热茶」。':'请把我附上的自有照片转成一张插画。保留主体、数量、姿态、五官、构图与辨识度。没收到原图先等我上传。';
+  if(localDraft())return '请先读当前工作台 AGENTS.md 和 .agents/skills/hzlr-ecom-photo-style-transfer/SKILL.md。仅在当前工作台自动检查读写，读取 examples/note.json，在 work 新建本次主题目录，独占新建并读回一个检查文件，不覆盖原件。缺少权限时只引导我确认本次请求，保留当前进度。'+task+'画风为'+styles[style][2]+'。只生成一张完整图片，不拼图、不加文字或水印。先给我看图，提醒我「回复喜欢就能存到工作台」。未确认、只有文字或只想改图时不入库。我回复「喜欢」或「满意」后直接写简短标题、两句正文和话题。用刚才的主题目录，保存真实成片到 images，按样例写 note.json，封面排第一，ai_generated 为 true，rights_confirmed 为 false。核对完图片和清单，最后在同级新建存为草稿.txt，只写普通笔记四个字。让插件自动编号。核对已入库.txt 和实际稿件才能报告入库成功。没收到回执就让我回工作台看封面，不要重复建稿。不上传、不发布。';
+  return (local()?'请先读当前工作台 .agents/skills/hzlr-ecom-photo-style-transfer/SKILL.md，按我这次选定的风格做图。':'')+
+    task+'画风为'+styles[style][2]+'。只生成一张完整图片，不拼图、不加文字或水印。先给我看成片，等我确认后再整理笔记。不读其他素材，不发布。若无法直接生成，请给我一段可带到生图工具使用的中文提示词。';
+}
+function draftPrompt(){
+  if(localDraft())return '我已选定这张图。请按当前工作台 AGENTS.md 和图文 AI 二创技能，用原图配文，自动存为普通笔记草稿。有成稿就检查原目录，不要重画、重建或重复入库。不发布。';
+  return '我喜欢这张图，请根据画面写一个简短标题和两句自然的正文。不要编造经历，不要上传或发布。';
+}
+const row=body=>'<div class="row">'+body+'</div>';
+const note=text=>'<p>'+text+'</p>';
+const tip=text=>'<div class="tip">'+text+'</div>';
+const choice=(dest,label,info,badge='')=>'<button data-to="'+dest+'"><b>'+label+'</b><small>'+info+'</small>'+(badge?'<span>'+badge+'</span>':'')+'</button>';
+const cmd=text=>'<div class="command"><code>'+text+'</code><button class="link" data-copy>复制命令</button></div>';
+const backToLocal=()=>companion?'打开你已安装的「侯子猎人图文工作台」。':'回到 Obsidian 的「侯子猎人图文工作台」。';
+const issues=()=>help('助手没读到工作台？',note('选有 00-双击开始.html 和 examples 的那一层。读不到就先检查权限，已有图片不用重画。')+'<button class="link" id="check">检查随包文件是否齐全</button>');
+const homeLink=appURL?'<a id="again" href="'+appURL+'">打开已添加的工作台 ↗</a>':'';
+// A browser cannot test another app's rights. Only WorkBuddy creates the one-use proof.
+const wbOnly=document.documentElement.hasAttribute('data-wb-start');
+let diagnostic=wbOnly;
+const sampleTitle=/*SAMPLE_TITLE*/"横图怎么排成竖版封面";
+const wbPage=k=>k.startsWith('wb');
+const wbDirect=()=>row(alt('wbStart','检查 WorkBuddy 读写权限 →'));
+const wbManual=()=>row(alt('manual','先存现有图片')+alt('gpt','改用 ChatGPT'));
+const wbFix=()=>row(alt('wbIssues','遇到权限提示？')+alt('wbStart','重新选文件夹'));
+const wbPath=()=>folder?pathHelp:note('选你原来解压的工作台，别选安装助手。');
+const wbSteps=step=>'<div class="wb-steps">'+['选工作台','看权限','发指令','验文件'].map((s,i)=>'<span class="'+(i<step?'done':i===step?'now':'')+'">'+(i<step?'✓ ':i+1+' ')+s+'</span>').join('')+'</div>';
+let ticket='',passed=false;
+function freshTicket(){
+  ticket=String(10000000+crypto.getRandomValues(new Uint32Array(1))[0]%90000000);
+  passed=false;
+}
+function proofName(){return 'WB-'+ticket+'.txt'}
+function wbPrompt(){
+  return '请实际检查本次 WorkBuddy 会话能否读写当前「侯子猎人图文工作台」。只做以下测试，不生图、不运行项目脚本、不联网、不发布、不修改设置。\n'+
+    '① 只在所选工作台内，确认根目录有 00-开始使用.md 和 AGENTS.md。只读取 examples/note.json 的 title 字段，先报告实际读到的标题，再继续。不能读取时立即停止，说明是目录不对、缺文件还是无读取权限。不要搜索其他位置。\n'+
+    '② 读取成功后，仅在本库的 work 文件夹中新建 '+proofName()+'（只在缺少 work 时可新建该文件夹）。文件用 UTF-8 纯文本，第一行只写 '+ticket+'，第二行只写刚才读到的 title 原值，不加引号或其他说明。若同名测试文件已存在、经过链接或越出本库，请停下，不覆盖、不移除任何内容。不接触稿件和个人素材。\n'+
+    '③ 关闭后重新读取这个文件，核对两行。分别汇报读取、写入、回读是否成功及相对路径。若需要授权，等待我核对。失败请写明确切步骤和原因，不用其他位置代替，不模拟成功。保留本次小文件供我核验。';
+}
+async function checkProof(file){
+  const rev=revision;
+  if(!file||current!=='wbCheck'||passed||!ticket)return;
+  if(file.name!==proofName())return status('请在原工作台的 work 里选 '+proofName()+'，不要选上次的文件。',true);
+  if(!file.size||file.size>1024)return status('这个测试文件为空或过大，请重新测试。',true);
+  try{
+    const value=(await file.text()).replace(/^\uFEFF/,'').trim().replace(/\r\n?/g,'\n');
+    if(rev!==revision||current!=='wbCheck')return;
+    if(value!==ticket+'\n'+sampleTitle)return status('文件内容与本次检查不符。请核对工作台和示例，重新测试。',true);
+    passed=true;render();
+  }catch{if(rev===revision)status('浏览器没能打开测试文件。请在电脑上确认能打开，再选一次。',true)}
+}
+const wbPages={
+  wbReady:()=>[0,'看一眼输入框下方的权限',wbSteps(1)+note('保留<strong>「默认权限」</strong>。弹出询问时先看路径。核对无误，选允许本次操作，只读示例、在 work 新建并读回测试文件。')+note('下一步只复制指令，发给 WorkBuddy 才会测试。')+help('找不到权限按钮？',note('不同版本入口可能不同。先确认已选择本地工作台，再试检查。无需开启完全访问。')+link('https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Permission-Modes','查看官方说明')),'wbTest','先保留图片','manual','复制检查指令 →'],
+  wbTest:()=>[0,'把指令发到刚才的会话',wbSteps(2)+note('在 WorkBuddy 按 <kbd>'+press+'</kbd>，核对后发送。')+note('让它先报出示例标题。看到它写好并读回 <strong>'+proofName()+'</strong>，再点下一步。')+wbFix(),'wbCheck','先保留图片','manual','已读回，核验文件 →'],
+  wbCheck:()=>passed?[0,'读写检查通过',wbSteps(4)+note('已核对本次编号和示例标题。仅代表这次测试，不代表稿件已入库。可手动移除 work 里的 '+proofName()+'，保留其他文件。')+note('有成稿可回原会话说「把刚才那篇存进工作台」。想做图，下一步复制「'+styles[style][0]+'」的画图指令。')+row(alt('autoReview','已有成稿，看进度')+alt('art','选择画风')),'generate','已有图片，先保存','manual','复制画图指令 →']:
+    [0,'选出刚才的测试文件',wbSteps(3)+note('打开 <strong>侯子猎人图文工作台 → work</strong>，选 <strong>'+proofName()+'</strong>。')+
+    '<div class="wb-proof"><button class="link" id="wbPick">选择测试文件</button><input id="wbFile" type="file" accept=".txt" hidden></div>'+
+    note('仅在本页核对文件名、编号和示例标题，不上传。')+row(alt('wbIssues','没有文件或内容不对？')+alt('wbReady','重新测试')),null,'先保留图片','manual'],
+  wbIssues:()=>[0,'你看到的是哪种情况？','<div class="routes">'+
+    choice('wbRead','读不到示例','没找到工作台或提示无权读取')+choice('wbWrite','能读，写不进去','无法保存或读回文件')+
+    choice('wbAllow','弹出权限请求','不知道该点哪一个')+choice('wbSystem','电脑系统拦截','Windows 或 Mac 提示拒绝访问')+'</div>'+wbManual(),null,'返回检查','wbReady'],
+  wbRead:()=>[0,'先确认选对了文件夹',note('用电脑打开原工作台。在同一层找 <strong>00-双击开始.html</strong> 和 <strong>examples</strong>。')+note('有这两项，就回 WorkBuddy 重新选择这一层。缺文件请先检查解压是否完整，别覆盖旧库。')+row(alt('wbAllow','文件齐全，提示无权读取')+alt('wbSystem','系统拦截')),'project','先保留图片','manual','重新选择工作台 →'],
+  wbWrite:()=>[0,'让它写到原工作台的 work 里',note('点 WorkBuddy 的文件路径，确认在原工作台内。写到下载目录或另一个工作区时，先重新选工作台。')+row(alt('wbStart','选错了，重新选')+alt('wbAllow','有确认弹窗')+alt('wbSystem','系统拒绝访问'))+
+    help('能写但读不回来？',note('看一下原工作台的 work 里有没有这次的文件。遇到同名文件或回读失败，保留原件，用新编号重试。空间不足时先暂停。')),'wbReady','先保留图片','manual','重新测试 →'],
+  wbAllow:()=>[0,'核对路径，再确认本次操作',note('点提示中的路径看详情。只读工作台标记和示例、创建 work 及本次 WB 测试文件、读回该文件时，选择<strong>允许本次操作</strong>，等它继续。')+
+    tip('路径不符、要求删除或完全访问，就取消。')+note('已经拒绝过？在选好目录的本地任务里重新测试。没有弹窗但被拦截，可点「查看拦截原因」。')+
+    row(alt('wbReady','重新测试')+alt('wbSystem','电脑系统拦截')),ticket?'wbCheck':'wbReady','先保留图片','manual',ticket?'已读回，核验文件 →':'重新检查 →'],
+  wbSystem:()=>[0,'是哪台电脑提示拒绝访问？',options('os',['Windows','Mac'],os)+note('只检查工作台所在的位置。公司电脑有管理限制时，请先联系管理员。'),()=>os==='Mac'?'wbMac':'wbWin','先保留图片','manual'],
+  wbMac:()=>[0,'在 Mac 上找到 WorkBuddy',note('打开「系统设置 → 隐私与安全性 → 文件与文件夹」，展开 WorkBuddy。')+help('列表没有它？',note('回到 WorkBuddy 重新选择原工作台，并发起检查。系统弹出询问时核对应用和位置。没有对应项目就先手动保存。')),'wbMacAllow','先保留图片','manual','找到了 →'],
+  wbMacAllow:()=>[0,'只确认工作台所在的位置',note('找到对应位置，例如「文稿」或「下载」。确认你愿意让 WorkBuddy 访问该位置，再打开对应开关。重新打开 WorkBuddy，选回同一工作台。')+tip('无需开启完全磁盘访问。'),'project','先保留图片','manual','重新选工作台 →'],
+  wbWin:()=>[0,'在 Windows 核对拦截提示',note('打开「Windows 安全中心 → 病毒和威胁防护 → 保护历史记录」。只看这次操作对应的应用、时间和路径。')+
+    row(alt('wbAllow','只看到 WorkBuddy 弹窗')+alt('wbStart','没有拦截，重选目录')),'wbWinAllow','先保留图片','manual','确认是文件夹访问被拦截 →'],
+  wbWinAllow:()=>[0,'核对被拦截的应用',note('个人电脑可在「病毒和威胁防护 → 管理勒索软件防护」查看「允许应用通过受控文件夹访问」。')+
+    note('这会扩大应用可访问的范围。仅在确认是官方 WorkBuddy 本体且愿意授权时，从最近阻止的应用中选它。重新打开 WorkBuddy 再试。')+
+    tip('不放行通用脚本或终端，不关闭防护。拿不准就先保留图片。'),'project','先保留图片','manual','重选工作台 →']
+};
+const pages={
+  start:()=>[0,'打开你的工作台','<p>把「侯子猎人图文工作台」放在常用位置。移动后请重新双击本页。</p><p><strong>点「下一步」打开 Obsidian，再回到这里继续。</strong></p><div class="row">'+link('https://obsidian.md/download','还没安装？下载 Obsidian')+'</div>'+wbDirect(),'vault','已经打开，去做图','art'],
+  vault:()=>[0,'选「打开本地仓库」','<p>在 Obsidian 里点这一行右侧的<strong>「打开」</strong>。</p><div class="tip">文件夹已经建好，别点「创建」</div>'+help('没看到这个选项？','<p>允许浏览器打开 Obsidian，或点<a href="obsidian://choose-vault">打开仓库管理器</a>。英文界面选 Open folder as vault。</p>'),'paste'],
+  paste:()=>[0,'粘贴刚才的路径','<p>在文件夹窗口里，依次按下面的键。</p>'+keyboard+'<p>最后点<strong>「'+choose+'」</strong>。</p>'+pathHelp,'trust'],
+  trust:()=>[0,'启用工作台插件','<p>确认来源可信后，点<strong>「信任仓库作者并启用插件」</strong>。</p><p>如果跳到设置，开关已亮就直接关闭设置。</p>'+help('没看到画廊？','<p>到「设置 → 第三方插件」，检查「侯子猎人 · 图文工作台（学员版）」开关。找不到插件时请完整解压，保留隐藏文件夹。</p>'),'gallery'],
+  gallery:()=>[0,'看到工作台首页了吗？','<p>首次打开会显示<strong>「小橘猫实战案例」</strong>和 4 张封面。看到自己的稿件也可以继续。</p>'+help('只看到了说明？','<p>确认插件已开启，按 '+(windows?'Ctrl + P':'⌘ P')+' 搜索「打开图文工作台」。</p>'),'art','没看到首页？','trust'],
+  art:()=>[0,'你想把照片变成哪种画？',tiles()+wbDirect()+row('<button class="link" id="idea">'+(idea?'已选文字创作 · 换回照片':'手边没照片？用一句话试试')+'</button>')+(idea?note('可以直接试试「在窗台晒太阳的橘猫」，也能换成你喜欢的场景。'):''),'assistant','我已经有成片','manual'],
+  assistant:()=>[0,'用哪个助手做这张图？',options('client',clients,client)+note(local()?'下一步，在助手里打开工作台。技能已随包放好。':'用能生成图片的 ChatGPT 对话即可。下一步会复制画图指令。')+help('没有生图工具？',note('先用自己喜欢的照片存一篇草稿。有可用的工具时再回来做图。')),local()?'project':'generate','用已有图片','manual'],
+  project:()=>[0,'用 '+client+' 打开工作台', (client==='WorkBuddy'?wbSteps(0)+
+    note('在 WorkBuddy 新建本地任务，点输入框下的<strong>「选择分组 → 选择本地文件夹」</strong>。')+
+    note('选 Obsidian 正在用的<strong>「侯子猎人图文工作台」</strong>，里面有 00-双击开始.html 和 examples。')+
+    help('没看到这个入口？',note('可用「打开本地文件夹」，或在分组里点「关联电脑上的文件夹」。只选原工作台，别新建库，也别选 work 子目录。')+link('https://www.workbuddy.cn/','下载 WorkBuddy'))+wbPath()+wbHelp:
+    note('点「打开项目」，选择 Obsidian 正在用的「侯子猎人图文工作台」。'))+
+    issues()+help('只想先检查四个技能？',note('点下面的按钮复制只读检查指令，粘贴到工作台对话。')+'<button class="link" id="inspect">复制检查指令</button>'),
+    client==='WorkBuddy'&&(diagnostic||!autoDraft)?'wbReady':'generate','改用 ChatGPT','gpt',localDraft()&&!diagnostic?'已选好，复制做图指令 →':'已选好，下一步 →'],
+  generate:()=>[0,'先做一张'+styles[style][0],note((idea?'在 '+client+' 对话里':'在 '+client+' 附上你有权使用的照片，')+'按 <kbd>'+press+'</kbd> 粘贴指令，核对后发送。')+note(localDraft()?'助手会自动检查读写。看到喜欢的图，直接在原对话回复<strong>「喜欢」</strong>。':'看到第一张图，再点下一步。')+(client==='WorkBuddy'?row(alt('wbIssues','遇到权限提示？')):'')+help('只有文字，没出图？',note('把提示词和原片交给能生图的工具。做好的成片可以交给本地助手继续。')+row(alt('assistant','更换助手'))),localDraft()?'autoReview':'like','换种画风','art',localDraft()?'已回复喜欢，去看作品 →':'下一步 →'],
+  like:()=>[0,'这张图，你自己喜欢吗？',note(localDraft()?'在原对话回复「喜欢」，助手会配文并存好草稿。':'喜欢就留这一张。下一步会复制写标题和正文的指令。')+row(alt('adjust','我想改一点')+alt('art','换种画风再试')),localDraft()?'autoReview':'caption','换张图','art','喜欢，下一步 →'],
+  adjust:()=>[0,'只改一个地方',note('在原对话里说一句你最想改的地方。')+note('例如「颜色淡一点，其他地方保持不变」。看到新图再继续。'),'like','换种画风','art'],
+  caption:()=>[0,'给图片配两句话',note('在同一个对话里按 <kbd>'+press+'</kbd> 粘贴，核对后发送。')+note(localDraft()?'等助手保存图文，再回首页。':'拿到标题和正文就可以了。'),localDraft()?'autoReview':'manual','换个助手','assistant'],
+  autoReview:()=>[0,'回首页看你的第一篇草稿',note(backToLocal()+'看到自己的<strong>草稿</strong>，点封面看图和正文。')+note(autoDraft?'标题、封面和配图都对，就完成了。今天不用发布。':'自动存稿需要 0.8.0 或以上版本。请联系老师更新工作台，保留原稿。')+row(homeLink)+help('没看到作品？',note('回原对话说「检查刚才那篇的入库进度，在原目录修复，不要重画」。')+row(alt('retryDraft','查看排查步骤'))),'won','没看到作品','retryDraft','看到了 ✓'],
+  retryDraft:()=>[0,'保留原图，接着存',note('回到刚才的助手对话，说<strong>「用刚才这篇存到工作台，不用重画」</strong>。')+help('还是没出现？',note('检查 Obsidian 和助手打开的是同一个工作台。确认首页插件已开启，版本至少为 0.8.0。')+wbDirect()),'autoReview','先暂停做图','art','再看一次 →'],
+  manual:()=>[0,'把喜欢的图片存到电脑',note('保存原图。有本地助手时，把图发给它，说「帮我配文并存进工作台」。')+(autoDraft?row(alt('autoReview','助手已保存，去看草稿')):'')+note('只有网页对话、无法写入本地时，才需要自己建笔记。')+note('没有现成文案也没关系，先给图取个名字就行。')+help('图片加不进去？',note('每张不超过 20 MB。其他格式可用系统的图片工具另存为 PNG 或 JPEG，不要直接改扩展名。')),'add','回去做图','art'],
+  add:()=>[0,'新建一篇普通笔记',note(backToLocal()+'点<strong>「＋ 普通笔记」</strong>，也可在「更多操作」里找。')+note('如果已经建过，点原稿的「继续编辑」，不用再建。')+row(homeLink),'picture'],
+  picture:()=>[0,'放入你的图片',note('点「添加图片」，选刚才保存的图。给它写个标题，有正文就一起粘贴。')+note('第一张就是封面。'),'save'],
+  save:()=>[0,'先存草稿，今天不用发',note('确认标题和封面，按实际情况勾选「包含 AI 生成或编辑内容」。')+note('点<strong>「存为草稿」</strong>，回首页看看自己的作品。'),'review'],
+  review:()=>[0,'首页能看到你的封面吗？',note('选「草稿」或「我的全部稿件」，找刚才的标题和图片。')+help('没看到封面？',note('清空搜索、选全部分类并刷新。已有空白稿就点「继续编辑」，补上图片后再存。')),'won','继续补图','picture','看到了 ✓'],
+  won:()=>[0,'第一篇作品已经存好了',note('今天到这里就可以了。下次在 Obsidian 里点「继续编辑」，就能接着做。')+row(alt('art','再做一张')+homeLink),'routes','今天先到这里','rest','想发到手机 →'],
+  rest:()=>[0,'下次从这里继续',note('可以关闭本页了。准备发布时，选上方的「同步与发布」。')+row(homeLink+alt('routes','去看发布方式')),'art','','','再做一张 →'],
+  routes:()=>[1,'这次想怎么做？',routesView()+help('已经点过发布？',note('先查小红书作品或通知，结果不明不要重复投稿。')+alt('record','只登记结果'))+help('其他工具',row(alt('practiceStart','只练习传图')+alt('prepStart','测试本地备稿脚本'))),null,'回去做图','art'],
+  prepare:()=>[1,'把这篇存为待发布',note('在草稿上点「继续编辑」，补齐正文。检查封面、图序、AI 声明，亲自核实使用权限。')+note('点<strong>「保存为待发布」</strong>。已在待发布列表就直接继续。')+help('还没准备好？',note('先存为草稿。授权不明确时，不上传图片。')),'transfer','已是待发布','transfer'],
+  transfer:()=>[1,'打开这篇的传图窗口',note('找到这篇「待发布」，点<strong>「传到小红书」</strong>。')+note(legacy?'若先出现查码，选「扫不了，改用 USB」再导出。':'选好方式之前，工作台不会自动上传或查码。'),()=>lane==='usb'?'usb':'export'],
+  export:()=>[1,'导出这一篇图文',note('点<strong>「导出文件夹」</strong>。看到编号图片、标题.txt 和正文与话题.txt 就可以了。')+help('只看到原来的传图窗口？',note('展开「重新导出或换一种方式」。已有导出且没有改稿，可以直接使用原文件。')),'toPhone'],
+  toPhone:()=>[1,'把图文发给自己的手机',note('用平时传文件的方式，发送编号原图和两份文字。可以用微信文件传输助手或隔空投送。')+note('把原图存入手机相册，看到后再点「手机已收到图片」。'),'selectPhotos'],
+  selectPhotos:()=>[1,'在小红书选图',note('打开手机小红书，点「＋」，从相册按编号顺序选图，第一张是封面。')+note('点「下一步」进入编辑页。'),'pasteCaption'],
+  pasteCaption:()=>[1,'填标题和正文',note('分别粘贴标题、正文与话题。输入框已有内容时，先核对，避免重复。')+help('文字还在电脑上？',note('把标题和正文发给自己的手机，再复制粘贴。不需要投屏。')),'finalReview'],
+  usb:()=>[1,'只连接自己的安卓手机',note((legacy?'在接线窗口，':'选「安卓 USB」，')+'用一根能传数据的线连接一台安卓手机并解锁。'),'debug'],
+  debug:()=>[1,'允许这台电脑传图',note('在手机「开发者选项」打开 USB 调试，只授权自己信任的电脑。')+help('没有开发者选项？',note('通常在「关于手机」连续点版本号 7 次，再搜索 USB 调试。公司管理的设备请先联系管理员。')),'detect','改用手动','hand'],
+  detect:()=>[1,'点「检测 USB」',note('回工作台点「检测 USB」。看到手机型号和序列号尾号，再继续。')+row(alt('adb','提示找不到 ADB？'))+help('找不到手机？',note('保持解锁，检查授权，再换一根能传数据的线。手机不对请断开，别确认。')),'send','改用手动','hand'],
+  adb:()=>[1,'下载安卓平台工具',options('os',['Windows','Mac'],os)+'<p>'+link(toolsURL,'去 Android 官网下载')+'</p><p>选 '+os+' 版 SDK Platform-Tools，完整解压。</p>','tools','改用手动','hand'],
+  tools:()=>[1,os==='Windows'?'复制工具文件夹的路径':'打开安卓工具目录',os==='Windows'?'<p>把 platform-tools 放到固定位置。打开能看到 <strong>adb.exe</strong> 和 DLL 的文件夹，复制地址栏路径。</p>':'<p>访达按 <kbd>⌘ ⇧ G</kbd>，输入 <code>~/Library/</code>。依次进入 Android、sdk，缺哪层就创建哪层。</p>','config','改用手动','hand'],
+  config:()=>[1,os==='Windows'?'添加到用户 Path':'放入 platform-tools 文件夹',os==='Windows'?'<p>搜索「编辑账户的环境变量」，选用户变量 Path → 编辑 → 新建，粘贴文件夹路径，逐层确定。</p><div class="tip">保留原有条目</div>':'<p>把完整文件夹放进 sdk，确认能看到 <code>~/Library/Android/sdk/platform-tools/adb</code>。</p><p>已有工具先检测，别覆盖旧目录。</p>','restart','改用手动','hand'],
+  restart:()=>[1,'重新打开 Obsidian',note('完全退出再启动。回到这篇「待发布」，重新点「传到小红书」进入安卓接线窗口。'),'detect','改用手动','hand'],
+  send:()=>[1,'让脚本把图片传到相册',note('核对机型、尾号、标题和顺序，确认后勾选并点<strong>「传到手机相册」</strong>。')+note('在手机找到对应的 HZLR 相册。传完可以关闭 USB 调试并撤销授权。')+help('图片还没出现？',note('先在手机检查相册和系统文件。不要重复提交。也可以改用导出文件夹。')),'selectPhotos','改用手动','hand'],
+  feishu:()=>[1,'只同步到自己的飞书表格',note('只想存到飞书，做到同步成功就可以停。这里不用扫码，也不用装额外的发布技能。')+row(alt('fsTable','已授权，去连接表格')+alt('fsReady','已经连表，去同步')),'cli'],
+  cli:()=>[1,'检查飞书命令行工具',note('在电脑终端运行这一行，看到版本号就继续。')+cmd('lark-cli --version')+help('没有安装或不知道怎么打开终端？',note('Windows 搜索「终端」，Mac 搜索「终端」。找不到命令可按 '+link('https://github.com/larksuite/cli','飞书 CLI 官方说明')+' 安装，再重启 Obsidian。Windows 需要能被找到的 lark-cli.exe。')+note('网络不通或不熟悉命令，可以暂停，不影响手动发布。')),'profile','先手动发布','hand'],
+  profile:()=>[1,'检查有没有学员专用配置',cmd('lark-cli profile list')+note('如果已有自己的 hzlr-student，直接去核对身份。确认没有旧配置时，再点下一步。')+row(alt('identity','已配置，核对身份'))+help('已有其他账号？',note('别覆盖工作账号。可先暂停，用独立的电脑用户配置，或请老师协助。不要分享命令输出。')),'newProfile'],
+  newProfile:()=>[1,'创建专用配置',note('只在首次配置时运行一次。按浏览器提示创建自己的应用。')+cmd('lark-cli config init --new --name hzlr-student')+tip('已创建就不要重复运行。'),'login','回到配置检查','profile'],
+  login:()=>[1,'用自己的飞书授权',cmd('lark-cli auth login --profile hzlr-student --domain base,drive')+note('核对账号与权限。可能涉及其他表格和文件，接受后再授权。需要管理员批准就先暂停。不要发送验证码或密钥。'),'identity'],
+  identity:()=>[1,'确认登录的是自己',cmd('lark-cli whoami --profile hzlr-student')+note('只在自己电脑上核对。若未登录，回到授权步骤。账号不对就先停。'),'fsTable','去授权','login'],
+  fsTable:()=>[1,'在飞书新建空白多维表格',note('建一份只有自己能访问的多维表格，复制含 /base/ 的完整地址。')+note('已有配套表格就复制含 table=tbl… 的直链。'),'fsConnect','已经连表','fsReady'],
+  fsConnect:()=>[1,'连接这张表',note('在工作台「更多操作 → 连接飞书」粘贴地址。空表核对后勾选并点「新建配套数据表」。')+note('已有配套表点「检测并连接已有表」。看到 12 个字段核验通过再继续。')+help('地址不支持？',note('使用网页版多维表格的 /base/ 直链，不用短链接或 /wiki/ 地址。不要重复建表。')),'fsReady'],
+  fsReady:()=>[1,'选出想同步的一篇',note('选自己的普通稿，补齐图文并核实权限，点「保存为待发布」。已有待发布稿可直接继续。')+note('第一次可用无隐私的测试图。P001 和预览案例不会同步。'),'fsPush'],
+  fsPush:()=>[1,'确认后只同步这一篇',note('在本篇卡片点<strong>「同步飞书」</strong>，核对表格、共享范围和图片，允许上传时勾选并点「确认同步」。')+tip('原图可能含定位，同号记录可能被更新。'),'fsCheck'],
+  fsCheck:()=>[1,'去表格核对结果',note('核对编号、标题、正文和配图顺序。结果不明先查表，不要反复点同步。')+help('没有发布码？',note('这不影响同步。新表只存图文，不会自动生成小红书发布码。')),'fsDone','','','已经核对 →'],
+  fsDone:()=>[1,'飞书同步到这里就完成了',note('可以关闭向导。只有表里已生成这篇笔记的有效发布码，才能用扫码方式。')+row(alt('scanStart','我有本篇发布码')+alt('hand','手动发到手机')),'routes','','','返回方式选择'],
+  qr:()=>[1,'确认已有本篇发布码',note('需要已连接的飞书表格里有本篇小红书发布码。仅安装飞书 CLI 或创建空表都不会出码。')+row(alt('cloudStart','先了解飞书同步')+alt('hand','没有码，改为手动')),'lookup','','','已有发布码 →'],
+  lookup:()=>[1,'在工作台查看发布码',note('在同一篇「待发布」上点「传到小红书」'+(legacy?'，等待工作台查码。':'，选「扫描发布码」。'))+note('没看到、过期或内容不符时，先核实表格或换方式。'),'scan','改用手动','hand'],
+  scan:()=>[1,'用手机小红书扫一扫',note('只扫工作台显示的本篇发布码。核对账号、标题、封面和图片数量。不要扫登录码，不要分享二维码。'),'openDraft','扫不开，改用手动','hand'],
+  openDraft:()=>[1,'打开手机编辑页',note('核对一致后，按手机页面提示点「复制文案」和「带图打开编辑页」。如果已有图片，不要重复添加。')+note('按需粘贴文案，把首行移到标题栏。'),'finalReview'],
+  finalReview:()=>[1,'发布由你决定',note('核对账号、可见范围、封面、图序、文案、AI 声明和商业披露。准备好后由你在手机点发布。')+tip('只想预览就退出，保留待发布。')+row(alt('later','先不发布')),'record','','','我已提交 →'],
+  later:()=>[1,'作品留在本地就好',note('工作台保留这篇稿件。想发的时候从「待发布」继续。'),'routes','','','返回方式选择'],
+  record:()=>[1,'只登记结果，不要重复发',note('在工作台点「登记发布结果」。上传中、审核中或不确定，选「已提交，待核实」。')+note('已看到作品上线才登记发布日期。已登记待核实的稿件点「核实结果」。'),'routes','','','回到方式选择'],
+  practice:()=>[1,'只想练习传图？',note('在「更多操作」载入 P001。核对后点「已核对，保存并传图」，再点「导出文件夹」。')+note('把两张图存进手机相册。看到后再点「手机已收到图片」。'),'practiceEnd'],
+  practiceEnd:()=>[1,'练习只到预览',note('在小红书按顺序选两张图，检查封面。退出编辑页，回到工作台点「完成练习」。')+tip('P001 不要发布，也不同步飞书。'),'routes','','','返回方式选择'],
+  prep:()=>[1,'只测试备稿脚本',note('可选。先在 WorkBuddy 或 Codex 打开工作台。下一步复制一条只处理本地示例的指令。')+pythonHelp,'test'],
+  test:()=>[1,'粘贴到工作台对话里',note('核对后发送。看到发布稿、核对清单和两张编号图就通过了。')+pythonHelp+help('以后怎样整理正式稿？',note('点「导出备稿」，按本次导出的文件名修改下面的示例。')+'<textarea id="real" readonly rows="4"></textarea>'),'routes','','','返回方式选择']
+};
+// Versioned, strictly enumerated checkpoints. Never persist a path, text field, or photo.
+const lanes=['local','manual','usb','cloud','scan','practice','prep'];
+const destinations={hand:['manual','prepare'],cable:['usb','prepare'],cloudStart:['cloud','feishu'],scanStart:['scan','qr'],practiceStart:['practice','practice'],prepStart:['prep','prep']};
+const destinationsByLane=Object.fromEntries(Object.values(destinations));
+const names=['我的作品','手动发布','安卓 USB','飞书同步','扫描发布码','练习传图','备稿测试'];
+// Never reorder IDs in this short-code version. Append new pages at the end.
+Object.assign(pages,wbPages);
+const ids=Object.keys(pages);
+const shared=['finalReview','later','record'];
+const phone=['prepare','transfer','selectPhotos','pasteCaption',...shared];
+const validSteps={
+  manual:['export','toPhone',...phone],
+  usb:['usb','debug','detect','adb','tools','config','restart','send',...phone],
+  cloud:['feishu','cli','profile','newProfile','login','identity','fsTable','fsConnect','fsReady','fsPush','fsCheck','fsDone'],
+  scan:['qr','lookup','scan','openDraft',...shared],
+  prep:['prep','test'],practice:['practice','practiceEnd']
+};
+const storeKey='hzlr.guide.v7.'+(companion?'helper':'vault');
+let lane='local',current=wbOnly?'project':companion?'art':'start',busy=false,revision=0,trail=[],saved={},last='';
+const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
+const isLocal=k=>wbPage(k)||ids.indexOf(k)<ids.indexOf('routes');
+function pack(){
+  const n=ids.indexOf(current)*1000+lanes.indexOf(lane)*100+clients.indexOf(client)*10+style*4+Number(idea)*2+Number(os==='Mac');
+  return '7'+String(n).padStart(5,'0');
+}
+function unpack(code){
+  if(typeof code!=='string'||!/^7\d{5}$/.test(code))return null;
+  const n=Number(code.slice(1)),page=ids[Math.floor(n/1000)],group=lanes[Math.floor(n/100)%10],ai=clients[Math.floor(n/10)%10];
+  if(!page||!group||!ai||n%10>7||isLocal(page)!==(group==='local')||page==='routes')return null;
+  if((wbPage(page)&&ai!=='WorkBuddy')||(page==='project'&&ai==='ChatGPT'))return null;
+  if(group!=='local'&&!validSteps[group]?.includes(page))return null;
+  if(companion&&['start','vault','paste','trust','gallery'].includes(page))return null;
+  return {page,group,ai,style:Math.floor(n%10/4),idea:Boolean(n&2),os:n%2?'Mac':'Windows'};
+}
+try{
+  const x=JSON.parse(localStorage.getItem(storeKey)||'{}');
+  for(const k of lanes)if(unpack(x[k])?.group===k)saved[k]=x[k];
+  if(lanes.includes(x.last)&&saved[x.last])last=x.last;
+}catch{}
+function keep(){
+  if(current==='routes')return false;
+  saved[lane]=pack();last=lane;
+  try{const data=JSON.stringify({...saved,last});localStorage.setItem(storeKey,data);return localStorage.getItem(storeKey)===data}catch{return false}
+}
+function resume(code){
+  const x=unpack(code);
+  if(!x){$('loadError').textContent='请核对同一版向导的 6 位短码。';return}
+  current=x.page;lane=x.group;
+  if(!ticket&&['wbCheck','wbTest','wbAllow'].includes(current))current='wbReady';
+  client=x.ai;style=x.style;idea=x.idea;os=x.os;
+  trail=[];$('loadBox').open=false;render();
+  const copyValue=contentFor(current);
+  if(copyValue){$('fallback').open=true;status('已回到上次这一步。需要时请重新复制下方内容。')}
+  else if(['fsPush','fsCheck','newProfile','login','fsConnect','send','finalReview','record'].includes(current))
+    status('先检查上次的结果，已经做过的操作不要重复。',true);
+}
+function resumeBadge(k){
+  const x=unpack(saved[k]);
+  return x&&destinationsByLane[k]!==x.page?'可继续上次进度':'';
+}
+function routesView(){
+  return '<div class="routes">'+choice('hand','手动发布','任意手机都能用 · 推荐',resumeBadge('manual'))+
+    choice('cable','安卓 USB','用脚本传图到相册',resumeBadge('usb'))+
+    choice('cloudStart','飞书同步','把作品存到自己的表格',resumeBadge('cloud'))+
+    choice('scanStart','扫描发布码','已有本篇发布码时用',resumeBadge('scan'))+'</div>'+note('只选需要的一项。点过发布但结果不明，先查作品，别再发。');
+}
+function contentFor(page){
+  if(page==='vault'||page==='project'||page==='wbStart')return folder;
+  if(page==='wbTest')return wbPrompt();
+  if(page==='generate')return prompt();
+  if(page==='caption')return draftPrompt();
+  if(page==='test')return demo;
+  return '';
+}
+function status(text,warn=false){$('result').className=warn?'warn':'';$('result').textContent=text}
+function reveal(value,isPath=false){
+  $('fallback').hidden=false;$('fallback').open=false;
+  $('copyLabel').textContent=isPath?'查看或复制路径':'查看或复制指令';
+  $('where').value=value;$('manual').textContent='';
+}
+function validate(){
+  if(current!=='start')return;
+  const ok=folder&&$('teacher').naturalWidth;
+  $('next').disabled=!ok;
+  if(!ok)status('请先完整解压 ZIP，再双击工作台里的「00-双击开始.html」。',true);
+}
+function render(focus=true){
+  revision++;
+  $('memo').querySelectorAll('button:not(#resume)').forEach(el=>el.remove());
+  const [stage,title,body,next,skip,jump,button]=pages[current]();
+  $('heading').textContent=title;$('panel').innerHTML=body;
+  $('screen').hidden=false;$('pausePanel').hidden=true;$('memo').hidden=true;
+  $('pause').hidden=current==='routes';
+  $(stage?'navPublish':'navLocal').setAttribute('aria-current','step');
+  $(stage?'navLocal':'navPublish').removeAttribute('aria-current');
+  if($('wbPick')){
+    const input=$('wbFile');
+    $('wbPick').onclick=()=>{input.value='';input.click()};
+    input.onchange=()=>checkProof(input.files[0]);
+  }
+  $('banner').textContent=wbPage(current)||(current==='project'&&client==='WorkBuddy')?'WorkBuddy 读写检查':stage?'同步与发布':'做出第一篇图文';
+  $('mini').hidden=false;
+  if($('real'))$('real').value=real;
+  if($('path'))$('path').value=folder;
+  if($('check'))$('check').onclick=verify;
+  const goTo=typeof next==='function'?next():next;
+  $('skip').hidden=!jump;$('skip').textContent=skip||'';
+  $('skip').onclick=()=>go(jump);
+  $('back').hidden=!trail.length;
+  $('next').textContent=button||'下一步 →';$('next').disabled=false;
+  $('next').hidden=!goTo;$('next').onclick=()=>advance(goTo);
+  $('footer').hidden=!goTo&&!jump&&!trail.length;
+  status('');$('fallback').hidden=true;$('fallback').open=false;
+  const value=contentFor(current);
+  if(value)reveal(value,value===folder);
+  if(current==='start'){
+    $('next').disabled=true;
+    if($('teacher').complete)validate();
+  }
+  if((stage&&current!=='routes')||(!stage&&!['start','art','won','rest'].includes(current))){
+    const dest=stage?'routes':'art';
+    $('switch').hidden=false;$('switch').textContent=stage?'换一种方式':'回到选图';$('switch').onclick=()=>go(dest);
+  }else $('switch').hidden=true;
+  if(focus){$('heading').focus({preventScroll:true});window.scrollTo(0,0)}
+  if(focus&&current!=='start')keep();
+}
+function go(target){
+  if(busy)return;
+  const old={page:current,lane,client};
+  if(target==='gpt'){client='ChatGPT';target='assistant'}
+  if(target==='wbStart'){client='WorkBuddy';target='project';diagnostic=true}
+  else if(target==='project')diagnostic=current!=='assistant';
+  if(target==='project'&&client==='WorkBuddy'){passed=false;ticket=''}
+  if(own(destinations,target)){
+    const [group,page]=destinations[target];
+    lane=group;target=page;
+  }
+  if(!own(pages,target))return;
+  if(target===current){if($('screen').hidden)resume(pack());return}
+  if(isLocal(target))lane='local';
+  if(target==='record'&&!validSteps[lane]?.includes('record'))lane='manual';
+  trail.push(old);
+  if(trail.length>60)trail.shift();
+  current=target;render();
+}
+function promptResume(k){
+  const savedCode=saved[k],x=unpack(savedCode);
+  if(!x)return;
+  $('memo').hidden=false;
+  $('resume').textContent='继续上次的「'+names[lanes.indexOf(k)]+'」 · '+pages[x.page]()[1]+' →';
+  $('resume').onclick=()=>resume(savedCode);
+}
+$('back').onclick=()=>{
+  if(busy||!trail.length)return;
+  const old=trail.pop();current=old.page;lane=old.lane;client=old.client;
+  if(!ticket&&['wbTest','wbCheck','wbAllow'].includes(current))current='wbReady';
+  render();
+};
+$('navLocal').onclick=()=>{
+  if(busy)return;
+  const old=saved.local;
+  if(old&&unpack(old)?.page!=='art'){resume(old);return}
+  go('art');
+};
+$('navPublish').onclick=()=>go('routes');
+$('pause').onclick=()=>{
+  if(busy)return;
+  const ok=keep();
+  $('screen').hidden=true;$('pausePanel').hidden=false;$('memo').hidden=true;
+  $('pause').hidden=true;$('mini').hidden=true;
+  $('pauseValue').textContent=pack();
+  $('saved').textContent=ok?'已在当前浏览器记住这一步。也可留一份短码。':'浏览器未能保存进度，请记下短码或截图。';
+  $('copyCode').textContent='复制短码';revision++;
+};
+$('copyCode').onclick=async()=>{$('copyCode').textContent=await copy(pack())?'已复制':'请记下上方短码'};
+$('continue').onclick=()=>resume(pack());
+$('load').onclick=()=>resume($('resumeCode').value.trim());
+$('panel').onclick=async e=>{
+  const b=e.target.closest('button');
+  if(!b||busy)return;
+  if(b.dataset.to){
+    const dest=b.dataset.to,key=destinations[dest]?.[0],old=key&&saved[key];
+    if(old&&unpack(old)?.page!==destinations[dest][1]){
+      $('memo').hidden=false;promptResume(key);
+      const restart=document.createElement('button');restart.textContent='从这条路径的第一步开始';
+      restart.onclick=()=>go(dest);
+      $('memo').querySelectorAll('button:not(#resume)').forEach(el=>el.remove());
+      $('memo').append(restart);$('resume').focus();return;
+    }
+    if(dest==='wbStart'&&folder){
+      await advance('wbStart');
+    }else go(dest);
     return;
   }
-  $('start').disabled=false;
-  $('again').href='obsidian://open?path='+encodeURIComponent(folder+(windows?'\\':'/'));
-  $('again').hidden=false;
-}
-const img=$('teacher');
-if(img.complete)check();else img.onload=img.onerror=check;
-$('start').onclick=async()=>{
-  let copied=false;
-  const box=$('fallback'),where=$('where');
-  try{
-    box.open=true;where.focus();where.select();copied=document.execCommand('copy');
-  }catch{}
-  if(!copied)try{await navigator.clipboard.writeText(folder);copied=true}catch{}
-  box.open=!copied;
-  $('result').className=copied?'':'warn';
-  $('result').textContent=copied?'路径已复制。允许浏览器打开 Obsidian，再按第 2 步粘贴。':'请手动复制下方路径，再点「打开仓库管理器」。';
-  if(copied){$('start').focus();location.href='obsidian://choose-vault'}
+  if(b.hasAttribute('data-copy')||b.id==='inspect'){
+    const value=b.id==='inspect'?inspect:b.previousElementSibling.textContent;
+    const token=revision,ok=await copy(value);
+    if(revision!==token)return;
+    if(ok)b.textContent='已复制';
+    else{reveal(value);$('fallback').open=true;$('where').focus();$('where').select();status('请手动复制。',true)}
+    return;
+  }
+  if(b.id==='idea')idea=!idea;
+  else if(b.dataset.style!==undefined)style=Number(b.dataset.style);
+  else if(b.dataset.kind==='client')client=b.textContent;
+  else if(b.dataset.kind==='os')os=b.textContent;
+  else return;
+  render(false);keep();
+  const active=b.id==='idea'?$('idea'):$('panel').querySelector('[aria-pressed=true]');
+  active?.focus({preventScroll:true});
 };
+async function copy(text){
+  const tmp=document.createElement('textarea');
+  tmp.value=text;tmp.readOnly=true;
+  tmp.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none;font-size:16px';
+  document.body.append(tmp);
+  try{tmp.focus({preventScroll:true});tmp.select();if(document.execCommand('copy'))return true}
+  catch{}finally{tmp.remove()}
+  try{await navigator.clipboard.writeText(text);return true}catch{return false}
+}
+async function advance(target){
+  if(busy||$('next').disabled||!target)return;
+  if(target==='wbTest')freshTicket();
+  const value=contentFor(target);
+  if(!value){
+    go(target);
+    if(target==='autoReview'&&appURL&&autoDraft)location.href=appURL;
+    return;
+  }
+  busy=true;
+  const ok=await copy(value);
+  busy=false;go(target);
+  if(!ok){
+    $('fallback').open=true;
+    status(value===folder?'请手动复制路径。':'请手动复制指令。',true);
+    $('manual').textContent='按 '+(windows?'Ctrl + C':'⌘ C')+' 复制。';
+    if(target==='vault')$('manual').insertAdjacentHTML('beforeend',' 然后<a href="obsidian://choose-vault">打开仓库管理器</a>。');
+    $('where').focus();$('where').select();
+  }else if(target==='vault'){
+    status('路径已复制。请允许浏览器打开 Obsidian。');
+    location.href='obsidian://choose-vault';
+  }else status(value===folder?'路径已复制，可粘贴到文件夹窗口。':'指令已复制。');
+}
+async function verify(){
+  const token=revision;
+  if(!Object.keys(files).length||!window.showDirectoryPicker){
+    status('请用电脑上的 Chrome 或 Edge 打开整合包里的向导，也可直接按下一步。',true);return;
+  }
+  try{
+    const root=await window.showDirectoryPicker({mode:'read'});
+    const missing=[],denied=[];
+    for(const path of paths){
+      if(token!==revision)return;
+      try{if(!await exists(root,path))missing.push(path)}
+      catch(e){(e.name==='NotFoundError'?missing:denied).push(path)}
+    }
+    if(token!==revision)return;
+    if(missing.length===paths.length)status('请选择包含「00-双击开始.html」的原工作台。',true);
+    else if(missing.length||denied.length)status([missing.length?'文件缺失或为空，请检查解压是否完整。':'',...missing,denied.length?'有文件无法读取，请检查权限。':''].filter(Boolean).join('\n'),true);
+    else status('已找到四个技能、脚本、插件和示例文件。这里只核对随包文件，助手的读写权限需另测。');
+  }catch(e){if(token===revision)status(e.name==='AbortError'?'已取消检查。':'无法打开文件夹，请检查浏览器权限。',true)}
+}
+$('teacher').onload=$('teacher').onerror=validate;
+render(false);
+if(last)promptResume(last);
 </script></html>

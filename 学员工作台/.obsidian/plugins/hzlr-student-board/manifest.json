@@ -1,9 +1,9 @@
 {
   "id": "hzlr-student-board",
   "name": "侯子猎人 · 图文工作台（学员版）",
-  "version": "0.6.0",
+  "version": "0.8.1",
   "minAppVersion": "1.6.0",
-  "description": "小橘猫画廊首页。查看演示、整理图文、使用四项技能。发布由本人确认。",
+  "description": "用自己的图片做第一篇，存好草稿再按需传图或同步，发布由本人确认。",
   "author": "侯子猎人",
   "isDesktopOnly": true
 }

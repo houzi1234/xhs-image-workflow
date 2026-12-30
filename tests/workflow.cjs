@@ -49,16 +49,16 @@ const vault={
 const plugin={manifest:require(path.join(src,'manifest.json')),loadData:async()=>({})};
 const deps=name=>{
   if(name==='obsidian')return obsidian;
-  if(name==='electron')return {shell:{openPath:s=>opened.push(s)}};
+  if(name==='electron')return {shell:{openPath:s=>{opened.push(s);return ''}}};
   if(name==='node:child_process')return {execFile:assert.fail,spawn:assert.fail};
   return require(name);
 };
 const URLstub=class extends URL{static createObjectURL(){return 'blob:local'}static revokeObjectURL(){}};
-const api=new Function('require','module','navigator','URL',fs.readFileSync(path.join(src,'main.js'),'utf8')+
+const api=new Function('require','module','navigator','URL','window',fs.readFileSync(path.join(src,'main.js'),'utf8')+
   '\nreturn {StudentBoard:module.exports,Board,loadExample,phase,parse,format,photos,day,sha,publicFields,codeKey,readCode,widget,checkedCode,'+
   'target,fingerprint,releaseCode,syncOne,exportFolder,inject:(phone,send,cast,sessionMock,download)=>{'+
   'usbDevice=phone;transferAlbum=send;mirror=cast;session=sessionMock;lark=download}}')(
-  deps,{}, {clipboard:{writeText:s=>clipboard.push(s)}},URLstub);
+  deps,{}, {clipboard:{writeText:s=>clipboard.push(s)}},URLstub,window);
 const board=new api.Board({app:{vault}},plugin),page=board.contentEl;
 const card=()=>page.querySelector('article');
 const stageOption=key=>[...page.querySelectorAll('.hz-tools select option')].find(o=>o.value===key);
@@ -127,6 +127,15 @@ async function main(){
   assert.match(guide().querySelector('.hz-instruction').textContent,/先点「图文 AI 二创」.*载入练习稿/);
   assert(!guide().querySelector('input,textarea'));
   assert(!page.querySelector('.hz-counts'));
+  await click(page,'新手向导');assert(!opened.length);assert.match(notices.at(-1),/双击/);
+  const launcher=path.join(tmp,'00-双击开始.html');
+  fs.writeFileSync(launcher,'<html></html>');
+  await click(page,'新手向导');assert.equal(opened.pop(),launcher);
+  if(process.platform!=='win32'){
+    fs.unlinkSync(launcher);fs.symlinkSync(path.join(tmp,folder,'offline.cjs'),launcher);
+    await click(page,'新手向导');assert(!opened.length);
+  }
+  pass('onboarding opens only the root HTML file, never a symlink');
   const more=page.querySelector('.hz-options');assert(!more.open);more.open=true;
   await click(more,'连接飞书');
   await click(await stuck(modal(),null,'optional'),'先做本地练习');
@@ -194,7 +203,7 @@ async function main(){
   pass('completion offers a blank first post without copying the practice material');
   const titleHelp=await stuck(modal(),null,'required');
   await click(titleHelp,'去写标题');assert.equal(doc.activeElement,form()[0]);
-  form()[0].value='first';form()[0].oninput();assert.match(questionText(modal()),/第一步/);
+  form()[0].value='first';form()[0].oninput();assert.match(questionText(modal()),/封面/);
   await click(modal(),'保存并传图');assert.equal(read('001').status,'草稿');
   assert.equal(doc.activeElement,form()[1]);pass('critical title and body steps direct focus and block transfer');
   await click(modal(),'存为草稿');
@@ -216,12 +225,21 @@ async function main(){
   await click(modal(),'保存并传图');assert.match(notices.at(-1),/素材/);toggle(boxes()[1]);pass('duplicate in new batch and rights required');
   await click(modal(),'↓');assert.equal(current().data.images[0].hash,api.sha(images[1]));
   await click(modal().querySelectorAll('.hz-pic')[1],'↑');await click(modal(),'保存为待发布');
-  assert.equal(board.stage,'待发布');assert.equal(board.query,'');assert(find(page,'立即传图'));assert(card().classList.contains('hz-focus'));
+  assert.equal(board.stage,'待发布');assert.equal(board.query,'');assert(!find(page,'立即传图'));assert.match(guide().textContent,/本地入库完成 · 发布可选/);assert(card().classList.contains('hz-focus'));
   pass('order, title change, search and stage locate');
   await click(page,'返回原筛选');assert.equal(board.stage,'草稿');assert.equal(board.query,'first');pass('restore previous query and stage');
   query('');assert.equal(stageOption('全部').textContent,'我的全部稿件 · 2');selectStage('全部');await click(card(),'编辑');await click(modal(),'保存并传图');await current().ready;
-  assert.equal(reads,0);assert.match(modal().textContent,/iPhone/);pass('all notes to ready, offline USB and iPhone');
   const beforeUSB=calls;
+  const options=['导出文件夹','安卓 USB','飞书同步','扫描发布码'];
+  assert.equal(reads,0);assert(options.every(label=>find(modal(),label)));
+  assert(!find(modal(),'检测 USB'));assert.equal(read('001').transferred,false);
+  await click(modal(),'飞书同步');assert(find(modal(),'连接飞书'));await click(modal(),'返回传图选择');
+  await click(modal(),'扫描发布码');assert.match(modal().textContent,/不会自动生成/);await click(modal(),'暂停，稍后继续');
+  assert(!stack.length);assert.equal(read('001').status,'待发布');assert.equal(reads,0);
+  await click(card(),'传到小红书');await click(modal(),'安卓 USB');assert(find(modal(),'检测 USB'));
+  await click(modal(),'返回传图选择');assert.equal(calls,beforeUSB);
+  await click(modal(),'安卓 USB');
+  pass('local save, standalone options, unconfigured Feishu, pause and switch without side effects');
   await click(await stuck(modal(),'没带线或用 iPhone','route'),'跳过接线，导出文件夹');
   assert.equal(calls,beforeUSB);assert.equal(api.phase(read('001')),2);
   assert.equal(read('001').transferred,false);assert.match(questionText(modal()),/相册/);
@@ -253,15 +271,35 @@ async function main(){
   const fields={...api.publicFields(d),工作台标识:'local',发布状态:'待发布',配图:tokens.map(file_token=>({file_token})),
     配图校验:api.fingerprint(pics)+api.sha(JSON.stringify(tokens)),小红书发布码:[{file_token:'code'}]};
   const id='a'.repeat(24),link='xhsdiscover://miniapp/'+api.widget+'/pages/note/index?xhsMpType=3&xhsMpScreenMode=half&draft='+id+'&xhsMpBizQuery=draft%3D'+id;
-  const qr=async(over={},payload=link,route='usb')=>{
+  const beforeChoice=[calls,reads,transfers];
+  await board.transfer(f);await current().ready;
+  assert(options.every(label=>find(modal(),label)));
+  await click(modal(),'飞书同步');assert(find(modal(),'确认同步'));assert(!boxes()[0].checked);
+  current().close();assert(find(modal(),'安卓 USB'));
+  await click(modal(),'安卓 USB');await click(modal(),'返回传图选择');
+  await click(modal(),'导出文件夹');assert(find(modal(),'手机已收到图片'));await click(modal(),'暂停，稍后继续');
+  assert.deepEqual([calls,reads,transfers],beforeChoice);
+  pass('configured Feishu is never read for local export, USB choice or unconfirmed sync');
+  const qr=async(over={},payload=link,route='choose')=>{
     row={record_id:'rec1',fields:{...fields,...over}};
     png=payload?await QR.toBuffer(payload,{width:430,margin:4}):images[0];
-    const before=calls;await board.transfer(f);await current().ready;
+    const before=calls,checks=reads;await board.transfer(f);await current().ready;
+    assert.equal(reads,checks);assert(find(modal(),'扫描发布码'));await click(modal(),'扫描发布码');
     assert.equal(calls,before,'USB was accessed during QR check');
     assert.equal(!!modal().querySelector('.hz-scan img'),route==='scan',modal().textContent);
-    assert.equal(!!find(modal(),'检测 USB'),route==='usb',modal().textContent);
+    assert.equal(!!find(modal(),'安卓 USB'),route==='choose',modal().textContent);
+    assert(!find(modal(),'检测 USB'));
+    if(route==='stop')assert(!find(modal(),'导出文件夹'));
+    const notice=modal().textContent;
     if(route!=='scan')current().close();
+    return notice;
   };
+  await board.transfer(f);await current().ready;
+  const late=find(modal(),'扫描发布码').onclick();await click(modal(),'返回传图选择');
+  await click(modal(),'安卓 USB');await late;
+  assert(find(modal(),'检测 USB'));assert(!modal().querySelector('.hz-scan img'));
+  await click(modal(),'暂停，稍后继续');assert.equal(read('001').status,'待发布');
+  pass('returning to USB ignores earlier QR check, pausing never submits a note');
   await qr({},link,'scan');
   const displayed=PNG.sync.read(Buffer.from(modal().querySelector('.hz-scan img').src.split(',')[1],'base64'));
   assert.equal(require(path.join(tmp,folder,'offline.cjs')).decode(displayed.data,displayed.width,displayed.height).data,link);
@@ -276,6 +314,17 @@ async function main(){
   await qr({},link+'&draft='+id);await qr({},link.replace(api.widget,'0'.repeat(24)));pass('reject wrong draft, business query, duplicate params and widget');
   await qr({二维码到期时间:'2000-01-01'});await qr({小红书发布码:[]});await qr({小红书二维码:[{file_token:'second'}]});
   board.cloud.oldCodes={[key]:[api.sha('code')]};await qr();delete board.cloud.oldCodes;pass('expired, missing, ambiguous and stale codes');
+  const hintFile={file_token:'hint',name:'未出码-P03-单张图片超过 16 MB.jpg'};
+  const hintRow={小红书发布码:[hintFile],二维码到期时间:'2000-01-01'};
+  const tip=await qr(hintRow);
+  assert.match(tip,/P03.*16 MB.*压缩.*重新生成/);
+  assert.equal(read('001').status,'待发布');
+  assert.doesNotMatch(await qr({...hintRow,标题:'其他稿件'}),/P03/);
+  assert.doesNotMatch(await qr({...hintRow,发布状态:'已发布'},link,'stop'),/P03/);
+  const fake=await qr({小红书发布码:[{file_token:'hint',file_name:'未出码-A01-恶意提示.jpg'}]});
+  assert.doesNotMatch(fake,/恶意提示/);assert.match(fake,/查看本行的提示卡/);
+  assert.match(await qr({小红书发布码:[{file_token:'hint',file_name:'未出码-A03-发布访问码无效或已停用.jpg'}]}),/A03.*粘贴/);
+  pass('Feishu JPG hints show local remedies only on the matching draft, with no scan or publication');
   await qr({配图:fields.配图.slice().reverse()});await qr({标题:'other'});await qr({},null);
   await qr({发布状态:'已发布'},link,'stop');pass('mismatched record, non-QR and already published');
   window.BarcodeDetector=class{static getSupportedFormats(){return ['qr_code']}detect(){return [{rawValue:'https://example.org'}]}};
@@ -348,7 +397,14 @@ async function main(){
   const [original,search]=modal().querySelectorAll('.hz-reference-links a');
   assert.equal(original.href,exampleURL);assert.match(decodeURIComponent(search.href),/地标照片变Q版徽章/);
   assert.equal(clipboard.length,0);
-  await click(modal(),'有照片，先试一张');await openProject();
+  await click(modal(),'有照片，先试一张');
+  assert(find(modal(),'检查 WorkBuddy 读写权限'));
+  const restoreLauncher=fs.lstatSync(launcher).isSymbolicLink();
+  if(restoreLauncher){fs.unlinkSync(launcher);fs.writeFileSync(launcher,'<html></html>')}
+  await click(modal(),'检查 WorkBuddy 读写权限');assert.equal(opened.pop(),launcher);
+  assert.match(notices.at(-1),/向导首页/);
+  if(restoreLauncher){fs.unlinkSync(launcher);fs.symlinkSync(path.join(tmp,folder,'offline.cjs'),launcher)}
+  await openProject();
   const badge=await copyFor(remix);
   assert(badge.includes(exampleURL)&&badge.includes('小橘猫素材')&&!badge.includes('xsec_'));
   assert.match(badge,/保留这些特征/);await sent();assert.match(modal().textContent,/屋檐层数/);
@@ -396,7 +452,7 @@ async function main(){
   assert.match(questionText(modal()),/参考/);
   await click(modal(),'先看无素材示范');assert.match(modal().textContent,/杯柄/);
   assert(!clipboard.length&&!file('001'));
-  await click(modal(),'让 Codex 示范拆解');await openProject();
+  await click(modal(),'让 AI 助手示范拆解');await openProject();
   assert.match(await copyFor(remix),/不生图/);await sent();
   await click(modal(),'用自己的照片试一张');assert.match(await copyFor(remix),/自有原片/);
   await home();pass('no-material demo runs locally and can lead to a one-photo trial');
@@ -413,41 +469,52 @@ async function main(){
   await sent();
   await click(await stuck(modal(),'参考链接打不开','route'),'重新看参考指令');await sent();
   await click(modal(),'需要修改');assert.match(await copyFor(remix),/只修第一张/);
-  await sent();await click(modal(),'样张满意');await click(modal(),'还有原片，继续做一组');
+  await sent();await click(modal(),'想做一组');await click(modal(),'还有原片，继续做一组');
   assert.match(await copyFor(remix),/逐张制作.*note.json/);await click(modal(),'上一步');
   await click(modal(),'一张就够，整理成稿');assert.match(await copyFor(remix),/单张成片.*rights_confirmed/);
   assert(!file('001'));await sent();
-  let folderRequests=0;
-  const watchPicker=e=>{if(e.target.matches('input[webkitdirectory]')){folderRequests++;e.preventDefault()}};
-  doc.addEventListener('click',watchPicker);
-  await click(modal(),'选择成稿文件夹');
-  assert.equal(folderRequests,1);doc.removeEventListener('click',watchPicker);
-  pass('the first folder selection button opens the directory picker immediately');
-  pass('reference, screenshot recovery, first sample, correction and single or multiple outputs');
-  const selectPackage=async list=>{
-    const input=modal().querySelector('input[webkitdirectory]');assert(input);
-    Object.defineProperty(input,'files',{configurable:true,value:list});await input.onchange();
-  };
-  const pkg=(overrides={})=>[
-    {webkitRelativePath:'成稿/note.json',size:720,text:async()=>JSON.stringify({...sample,...overrides})},
-    ...images.map((im,i)=>({webkitRelativePath:'成稿/'+sample.images[i],name:path.basename(sample.images[i]),
-      size:im.length,arrayBuffer:async()=>Uint8Array.from(im).buffer})),
-    {webkitRelativePath:'成稿/创作记录.md',text:assert.fail,arrayBuffer:assert.fail}
-  ];
-  await selectPackage([{webkitRelativePath:'work/成稿/note.json',text:assert.fail}]);
-  assert.match(modal().querySelector('.hz-warn').textContent,/那一层/);
-  await selectPackage(pkg({images:['images/../secret.png']}));assert.match(modal().querySelector('.hz-warn').textContent,/文件夹内/);
-  await selectPackage(pkg({images:['images/missing.png']}));assert.match(modal().querySelector('.hz-warn').textContent,/找不到/);
-  await selectPackage(pkg({images:[sample.images[0],sample.images[0]]}));assert.match(modal().querySelector('.hz-warn').textContent,/相同/);
-  assert(!file('001'));pass('wrong folder, outside references, missing and duplicate images produce no draft');
+  assert(!find(page,'导入成稿'));assert(!modal().querySelector('input[webkitdirectory]'));
   const beforeAccess=[transfers,reads,calls];
-  await selectPackage(pkg({images:[...sample.images].reverse(),status:'已发布',transferred:true,rights_confirmed:true,prompt:'secret'}));
-  assert.match(modal().textContent,/封面 · trio.png/);assert(!file('001'));assert(!modal().textContent.includes('secret'));
-  await click(modal(),'新建普通笔记');assert.equal(stack.length,1);
+  const work=path.join(tmp,'work');
+  function sendDraft(topic,type,data={},pics=images){
+    const dir=path.join(work,topic);
+    fs.mkdirSync(path.join(dir,'images'),{recursive:true});
+    pics.forEach((im,i)=>fs.writeFileSync(path.join(dir,sample.images[i]||'images/third.png'),im));
+    fs.writeFileSync(path.join(dir,'note.json'),JSON.stringify({...sample,...data}));
+    if(type)fs.writeFileSync(path.join(dir,'存为草稿.txt'),type);
+    return dir;
+  }
+  const loose=sendDraft('只看样张','');
+  fs.writeFileSync(path.join(work,'WB-12345678.txt'),'权限测试');
+  const inboxDir=sendDraft('我的作品','普通笔记',{images:['images/../secret.png']});
+  const reset=overrides=>fs.writeFileSync(path.join(inboxDir,'note.json'),JSON.stringify({...sample,...overrides}));
+  await board.checkInbox();assert(!file('001'));assert.match(notices.at(-1),/文件夹|应在 images/);
+  for(const bad of [{images:['images/missing.png']},{images:[sample.images[0],sample.images[0]]},
+                    {body:'![[不应加载]]'},{title:''},{images:[]},{images:['images/linked.png']}]){
+    if(bad.images?.[0]?.includes('linked'))fs.symlinkSync(path.join(loose,sample.images[0]),path.join(inboxDir,'images/linked.png'));
+    reset(bad);await board.checkInbox();assert(!file('001'));assert(!files.has('图文稿件/001'));
+  }
+  fs.symlinkSync(loose,path.join(work,'快捷方式'));
+  assert(!fs.existsSync(path.join(inboxDir,'已入库.txt')));
+  pass('unmarked output, test files, bad paths, linked, missing or duplicate pictures never create empty cards');
+  reset({images:[...sample.images].reverse(),status:'已发布',transferred:true,rights_confirmed:true,prompt:'secret'});
+  await Promise.all([board.checkInbox(),board.checkInbox()]);
+  assert(!stack.length);assert(file('001'));assert(!file('002'));
+  assert.equal(read('001').status,'草稿');assert(!read('001').rights_confirmed);assert(!read('001').transferred);
+  assert.equal(board.stage,'草稿');assert.equal(board.focus,file('001').path);assert(card().querySelector('img'));
+  assert.equal(fs.readFileSync(path.join(inboxDir,'已入库.txt'),'utf8').trim(),file('001').path);
+  fs.unlinkSync(path.join(inboxDir,'已入库.txt'));await board.checkInbox();assert(!file('002'));
+  assert.equal(fs.readFileSync(path.join(inboxDir,'已入库.txt'),'utf8').trim(),file('001').path);
+  await click(card(),'继续编辑');
   assert.equal(form()[0].value,sample.title);assert.equal(form()[1].value,sample.body);
   assert(boxes()[0].checked&&!boxes()[1].checked);assert.equal(form()[3].value,'');
   await click(modal(),'保存并传图');assert.equal(read('001').status,'草稿');
-  toggle(boxes()[1]);await click(modal(),'保存为待发布');
+  toggle(boxes()[1]);
+  assert(find(modal(),'保存为待发布').classList.contains('mod-cta'));
+  assert(!find(modal(),'保存并传图').classList.contains('mod-cta'));
+  await click(modal(),'已核对，保存到本地');
+  assert(!stack.length);assert(find(page,'稍后再发'));
+  await click(page,'稍后再发');assert(!guide().open);
   assert.deepEqual(read('001').tags,sample.tags);assert.equal(read('001').transferred,false);
   assert.deepEqual((await api.photos(vault,file('001'),read('001'))).map(x=>x.hash),images.map(api.sha).reverse());
   assert.deepEqual([transfers,reads,calls],beforeAccess);
@@ -457,17 +524,34 @@ async function main(){
   await openProject();assert.match(await copyFor('hzlr-image-to-psd'),/mask.png/);await sent();
   await click(modal(),'看到了，做模板笔记');await click(modal(),'有图，做模板笔记');await openProject();
   assert.match(await copyFor('hzlr-xhs-template-note'),/合览/);await sent();
-  await click(modal(),'选择成稿文件夹');await selectPackage(pkg({ai_generated:false}));
-  await click(modal(),'新建模板笔记');assert(!boxes()[0].checked&&!boxes()[1].checked);
-  await click(modal(),'存为草稿');assert.equal(read('T001').status,'草稿');assert.equal(read('001').status,'待发布');
+  sendDraft('模板','模板笔记',{ai_generated:false});
+  await board.checkInbox();assert(!stack.length);assert(!read('T001').rights_confirmed&&!read('T001').ai_generated);
+  assert.equal(read('T001').status,'草稿');assert.equal(read('001').status,'待发布');
   pass('layer mask demo and template lesson create a separate T001 only after confirmation');
   await click(page,'全部 4 个技能');await menu('小红书图文发布准备');
-  await click(modal(),'让 Codex 带我备稿');await openProject();
+  await click(modal(),'让 AI 助手带我备稿');await openProject();
   assert.match(await copyFor('hzlr-xhs-publish'),/我在手机确认/);await sent();
   assert.match(modal().textContent,/继续编辑/);await home();assert.deepEqual([transfers,reads,calls],beforeAccess);
   pass('publishing lesson uses the bundled skill without accessing a device or cloud');
   await click(page,'图文 AI 二创');await click(modal(),'只有自己的照片');
-  await click(await stuck(modal(),'还没有 Codex','optional'),'跳过 AI，练习传图');
+  await click(modal(),'用 ChatGPT 做图');await click(modal(),'复制指令');
+  assert.match(clipboard.at(-1),/蜡笔插画/);assert.doesNotMatch(clipboard.at(-1),/SKILL.md|note.json|\.agents/);
+  await sent();await click(modal(),'只有网页版，自己写笔记');
+  form()[0].value=sample.title;await choose([0]);toggle(boxes()[0]);
+  assert(find(modal(),'存为草稿').classList.contains('mod-cta'));
+  await click(modal(),'先存到本地');
+  assert.equal(read('002').status,'草稿');assert.equal(read('002').images.length,1);assert.equal(read('002').body,'');
+  assert(!read('002').rights_confirmed);assert.equal(read('002').ai_generated,true);
+  assert.match(guide().textContent,/本地入库完成/);assert(!find(card(),'传到小红书'));
+  assert(card().querySelector('img'));assert.deepEqual([transfers,reads,calls],beforeAccess);
+  pass('title and first picture are sufficient for local gallery save with optional publication');
+  await click(card(),'继续编辑');form()[1].value=sample.body;toggle(boxes()[1]);
+  await click(modal(),'保存为待发布');assert(!stack.length);
+  assert.equal(read('002').status,'待发布');assert.equal(read('002').images.length,1);
+  assert.deepEqual([transfers,reads,calls],beforeAccess);
+  pass('ChatGPT prompt and manual local entry need no project access, Feishu or phone');
+  await click(page,'图文 AI 二创');await click(modal(),'只有自己的照片');
+  await click(await stuck(modal(),'还没有 AI 助手','optional'),'跳过 AI，练习传图');
   assert.equal(read('P001').status,'草稿');assert.equal(read('001').status,'待发布');
   pass('learner without Codex can continue with the separate practice draft');
   // Use the same attachment names as the shipped gallery. Never give demo rows a draft path.
@@ -479,7 +563,9 @@ async function main(){
   }
   // Start at the plugin entry point. Reopening must reuse the same view.
   {
-    let layoutReady,buildView,command,leaf,shown=0;
+    let layoutReady,buildView,command,leaf,shown=0,focus,cleanup;
+    const events={};
+    vault.on=(key,fn)=>{events[key]=fn;return fn};
     const workspace={
       onLayoutReady:f=>{layoutReady=f},
       getLeavesOfType:()=>leaf?[leaf]:[],
@@ -494,13 +580,32 @@ async function main(){
     };
     const host=Object.assign(new api.StudentBoard(),plugin,{
       app:{workspace,vault},registerView:(_,f)=>{buildView=f},
+      registerDomEvent:(w,k,fn)=>{assert.equal(w,window);assert.equal(k,'focus');focus=fn},
+      registerEvent:fn=>assert.equal(typeof fn,'function'),register:fn=>{cleanup=fn},
       addRibbonIcon(){},addCommand:def=>{command=def.callback}
     });
     await host.onload();layoutReady();
-    await new Promise(resolve=>setImmediate(resolve));
+    for(let i=0;i<50&&!shown;i++)await new Promise(r=>setTimeout(r,5));
     assert.equal(shown,1);assert.equal(leaf.view.contentEl.querySelectorAll('.hz-tile').length,4);
     await command();assert.equal(shown,2);
     assert.equal(leaf.view.contentEl.querySelectorAll('.hz-tile').length,4);
+    const solo=sendDraft('一张测试','普通笔记',{images:[sample.images[0]],title:'第一篇单张'});
+    await focus();assert.equal(read('001').images.length,1);assert.match(leaf.view.contentEl.textContent,/第一篇单张/);
+    assert.equal(read('001').status,'草稿');assert(!read('001').rights_confirmed);
+    const firstBytes=file('001').bytes;
+    const post=sendDraft('旧成稿','普通笔记',{images:[...sample.images,'images/third.png'],title:'一张照片，画成复古旅行明信片'},
+      [...images,fs.readFileSync(path.join(root,'examples/images/mask.png'))]);
+    events.create({path:'work/旧成稿/存为草稿.txt'});
+    events.modify({path:'work/旧成稿/note.json'});
+    await new Promise(r=>setTimeout(r,620));
+    assert.equal(read('002').images.length,3);assert.equal(file('001').bytes,firstBytes);
+    assert.match(leaf.view.contentEl.textContent,/复古旅行明信片/);
+    await command();await focus();assert(!file('003'));
+    assert.deepEqual([transfers,reads,calls],beforeAccess);
+    files.delete(file('002').path);await focus();assert(!file('003'));assert(!file('002'));
+    for(const key of [...files.keys()])if(key.startsWith('图文稿件/'))files.delete(key);
+    pass('focus picks up one image from the demo gallery, events receive three images, no duplicate after re-open or deletion');
+    cleanup();delete vault.on;
     leaf.view.contentEl.remove();host.onunload();
     pass('layout ready opens gallery and command reuses it');
   }
@@ -544,6 +649,15 @@ async function main(){
   await click(page,'普通图文 · 1');assert.equal(tiles().length,1);
   assert.equal(stageOption('草稿').textContent,'草稿 · 3');
   pass('demo and own content isolated even with duplicate S001; new numbering 001, T001, S001');
+  const empty=file('001').bytes;
+  const legacy=sendDraft('旧版已整理成稿','普通笔记',{title:'一张照片，画成复古旅行明信片',images:['images/01-对照图.png',...sample.images]});
+  fs.copyFileSync(path.join(root,'examples/images/mask.png'),path.join(legacy,'images/01-对照图.png'));
+  await click(page,'刷新');
+  assert.equal(file('001').bytes,empty);assert.equal(read('002').images.length,3);
+  assert.equal(read('002').status,'草稿');assert.equal(board.focus,file('002').path);
+  assert.equal((await api.photos(vault,file('002'),read('002')))[0].hash,api.sha(fs.readFileSync(path.join(legacy,'images/01-对照图.png'))));
+  assert.deepEqual([transfers,reads,calls],beforeAccess);
+  pass('an existing empty 001 is unchanged and the selected postcard cover comes first in 002');
   console.log('Passed:',passed);
 }
 main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{window.close();fs.rmSync(tmp,{recursive:true,force:true})});

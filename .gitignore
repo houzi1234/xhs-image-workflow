@@ -49,6 +49,7 @@ __pycache__/
 !/学员工作台/入门示例/S001-[123].jpg
 !/学员工作台/00-双击开始.html
 
-# Only the reviewed public bundle belongs in downloads.
+# Only the reviewed student bundle and upgrade belong in downloads.
 /downloads/*
 !/downloads/hzlr-student.zip
+!/downloads/hzlr-student-upgrade.zip

@@ -233,3 +233,10 @@
   .hz-board .hz-options summary {text-align:center}
   .hz-board .hz-options .hz-create-menu {right:0;left:auto}
 }
+
+/* The four transfer choices are peers. Opening the picker never starts a connection. */
+.hz-transfer .hz-routes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px}
+.hz-transfer .hz-route {display:grid;align-content:start;gap:8px;padding:14px;border-radius:12px;background:var(--background-secondary)}
+.hz-transfer .hz-route button {height:auto;min-height:38px;white-space:normal;font-size:15px;font-weight:600}
+.hz-transfer .hz-route small {line-height:1.5}
+.hz-transfer .hz-route-nav {margin-top:20px;padding-top:12px;border-top:1px solid var(--background-modifier-border)}
