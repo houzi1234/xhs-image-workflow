@@ -1,25 +1,36 @@
 # 侯子猎人 · 小红书图文工作台
 
-**v0.8.1 · Windows / macOS 桌面版**
+**学员版 v1.0.0　·　Windows / macOS**
 
-## [新学员 · 下载完整工作台 ZIP（约 2.6 MB）](https://github.com/houzi1234/xhs-image-workflow/raw/refs/heads/main/downloads/hzlr-student.zip)
-
-**已安装的学员**　[下载更新包 ZIP（约 1.6 MB）](https://github.com/houzi1234/xhs-image-workflow/raw/refs/heads/main/downloads/hzlr-student-upgrade.zip)　·　[升级步骤](学员工作台/00-开始使用.md#旧版升级)
-
-更新包适用于 v0.6.0、v0.7.0、v0.7.1 和 v0.8.0。先关闭 Obsidian，在原工作台的 WorkBuddy 会话里附上更新包，发送「请按更新说明先备份，再升级当前工作台，保留作品和设置」。已有作品请勿用整合包覆盖原库。
-
-## 第一次打开
+## [下载最新版安装向导（ZIP，约 7 MB）](https://github.com/houzi1234/xhs-image-workflow/raw/refs/heads/main/downloads/hzlr-start.zip)
 
 <img src="学员工作台/入门示例/侯子猎人.png" width="108" align="right" alt="侯子猎人卡通老师">
 
+1. **保存到电脑，解压。** Windows 右键选「全部提取」，Mac 双击压缩包。打开里面唯一的「侯子猎人-安装与验收-v1.0.0.html」。
+2. **点「WorkBuddy 自动安装」。** 在 WorkBuddy 电脑端的本地任务里粘贴并发送一次。只确认本次涉及的权限和信任提示。
+3. **先做一张图。** 满意就回复「喜欢」，等助手配文、存稿，再到工作台首页打开自己的作品。
+
+**已有旧稿**　先退出 Obsidian，在同一向导点「已有工作台，升级原库」。在原库备份更新，保留自己的稿件和设置。支持 0.6.0、0.7.0、0.7.1、0.8.0、0.8.1、0.9.0 和 0.9.1。
+
+**没有 WorkBuddy 或自动安装受限**　点「分步安装」。需要暂停就点「我卡住了」，在「验收清单」里随时续做。自动安装需要本地 Python 3.9+，分步打开工作台可先跳过。
+
+**今天做作品，明天手动发一篇。** 安装助手和四个创作技能随工作台提供。熟悉流程后，再按需选安卓 USB、飞书同步或扫码发布。扫码学员资料在向导里，个人访问码由老师另发。
+
+<details>
+<summary>备用下载和分步打开方法</summary>
+
+[单独下载工作台（约 3.1 MB）](https://github.com/houzi1234/xhs-image-workflow/raw/refs/heads/main/downloads/hzlr-student.zip)　·　[单独下载旧库更新包（约 2 MB）](https://github.com/houzi1234/xhs-image-workflow/raw/refs/heads/main/downloads/hzlr-student-upgrade.zip)　·　[升级步骤](学员工作台/00-开始使用.md#旧版升级)
+
 1. 还没装 Obsidian，先[下载桌面版](https://obsidian.md/download)。已安装的同学直接继续。
-2. 把上方整合包完整解压到准备长期保存作品的地方，双击 **00-双击开始.html**。
+2. 把单独下载的工作台完整解压到准备长期保存作品的地方，双击 **00-双击开始.html**。
 3. 在安装向导点「下一步」，路径会自动复制。选 **打开本地仓库**，粘贴路径并确认。文件夹已经建好，跳过「创建」。
 4. 确认来源可信，点「信任仓库作者并启用插件」。如果出现设置页，检查「侯子猎人 · 图文工作台（学员版）」右侧开关。已亮就关掉设置，灰色时才点开。
 
 看到 **小橘猫实战案例** 和 4 张封面就打开对了。普通图文 2 组、模板 1 组、商单 1 组，可点开翻页。演示不占用你的稿件编号。
 
-> 整合包只用一个文件夹。Obsidian、Codex 和 WorkBuddy 都打开含有「00-双击开始.html」的 **侯子猎人图文工作台**。GitHub 绿色 Code 按钮下载的是开发源码，学员用页面上方的整合包即可。
+> 整合包只用一个文件夹。Obsidian、Codex 和 WorkBuddy 都打开含有「00-双击开始.html」的 **侯子猎人图文工作台**。GitHub 绿色 Code 按钮下载的是开发源码，学员用页面上方的安装向导即可。
+
+</details>
 
 [问答说明书](学员工作台/00-开始使用.md)　·　[第一次连接安卓手机](学员工作台/00-开始使用.md#第一次连接)　·　[维护说明](维护说明.md)
 
